@@ -17,12 +17,18 @@ Latest versions
   only the package and library names are shared. It adds workspace file keywords (``List Workspace Files``, ``Read Workspace File``,
   ``Read Workspace Binary File``, ``Write Workspace File``, ``Move Workspace File``,
   ``Delete Workspace File``, ``Workspace File Exists``, ``Copy File To Workspace``,
-  ``Copy File From Workspace``, ``Get Workspace Root``) and project keywords
-  (``List Projects``, ``Get Project``, on the platform only). The file keywords work on the
-  platform, where the project's files are a local directory, and outside it through the
-  project REST API with a project API key (``Connect To Sema4 Project``, or the
-  ``SEMA4AI_BASE_URL``, ``SEMA4AI_PROJECT_ID`` and ``SEMA4AI_API_KEY`` environment
-  variables). File paths are relative to the workspace, cannot leave it, and
+  ``Copy File From Workspace``, ``Get Workspace Root``), workflow and work item keywords
+  (``List Workflows``, ``Get Workflow``, ``List Work Items``, ``Get Work Item``,
+  ``Create Work Item``, ``Create Work Items``, ``Get Work Item Statuses``,
+  ``Wait For Work Items``, ``Wait For Work Item``, ``Get Work Item Outputs``,
+  ``Rerun Work Item``, ``Archive Work Items``), monitoring keywords (``List Runs``,
+  ``Get Run``, ``List Tasks``, ``Get Task``) and project keywords (``List Projects``,
+  ``Get Project``, on the platform only). The file keywords work on the platform, where
+  the project's files are a local directory, and outside it through the project REST API
+  with a project API key (``Connect To Sema4 Project``, or the ``SEMA4AI_BASE_URL``,
+  ``SEMA4AI_PROJECT_ID`` and ``SEMA4AI_API_KEY`` environment variables); the workflow,
+  work item, run and task keywords always use the REST API. A workflow can be named by
+  its ID or its name. File paths are relative to the workspace, cannot leave it, and
   platform-managed content under ``.blockparty`` is read-only by default.
   The package has no runtime dependencies. **Breaking** for users of 2.x: none of the old
   keywords exist; pin ``rpaframework-sema4ai==2.1.0`` to keep them.

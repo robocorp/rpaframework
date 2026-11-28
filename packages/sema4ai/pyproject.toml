@@ -1,7 +1,7 @@
 [project]
 name = "rpaframework-sema4ai"
 version = "3.0.0"
-description = "Sema4.ai cloud platform library for RPA Framework: project workspace files and project information"
+description = "Sema4.ai cloud platform library for RPA Framework: project workspace files, workflows, work items, runs and tasks"
 authors = [{name = "RPA Framework", email = "rpafw@robocorp.com"}]
 license = {text = "Apache-2.0"}
 readme = "README.rst"

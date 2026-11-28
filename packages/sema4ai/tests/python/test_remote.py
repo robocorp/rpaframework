@@ -6,11 +6,9 @@ behaves beyond that document is not covered here.
 """
 
 import json
-import threading
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from conftest import KEY, PREFIX, PROJECT
 
 from RPA.Sema4AI import (
     NotOnPlatformError,
@@ -23,195 +21,6 @@ from RPA.Sema4AI import (
 )
 from RPA.Sema4AI import remote
 from RPA.Sema4AI.workspace import WORKSPACE_ROOT_ENV
-
-PROJECT = "712acb53-ec27-423c-947b-8828bec317d7"
-KEY = "bppk_test_0123456789abcdef"
-PREFIX = f"/api/v1/project-api/projects/{PROJECT}/vfs"
-
-
-class FakeProjectApi:
-    def __init__(self):
-        self.files = {
-            "notes.txt": b"hello",
-            "reports/summary.md": b"All matched.",
-            "reports/2026/q3.csv": b"a,b\n1,2\n",
-            ".blockparty/workflows/run.workflow.json": b"{}",
-        }
-        self.requests = []
-        self.fail_with = None
-
-    def directories(self):
-        found = set()
-        for path in self.files:
-            parts = path.split("/")[:-1]
-            for index in range(1, len(parts) + 1):
-                found.add("/".join(parts[:index]))
-        return found
-
-    def entries(self, prefix, recursive):
-        result = []
-        for path in sorted(self.directories()):
-            result.append({"path": path, "kind": "directory"})
-        for path, data in sorted(self.files.items()):
-            result.append(
-                {
-                    "path": path,
-                    "kind": "file",
-                    "size_bytes": len(data),
-                    "sha256": "ab" * 32,
-                }
-            )
-        result.append(
-            {"path": "link", "kind": "symlink", "symlink_target": "notes.txt"}
-        )
-        if prefix:
-            # As observed on the live service: a prefix naming a file returns that
-            # file, and a prefix that does not exist returns an empty page.
-            result = [
-                e
-                for e in result
-                if e["path"].startswith(prefix + "/")
-                or (e["path"] == prefix and e["kind"] == "file")
-            ]
-        if not recursive:
-            depth = prefix.count("/") + 2 if prefix else 1
-            result = [e for e in result if e["path"].count("/") + 1 == depth]
-        return result
-
-
-@pytest.fixture
-def api():
-    state = FakeProjectApi()
-
-    class Handler(BaseHTTPRequestHandler):
-        protocol_version = "HTTP/1.1"
-
-        def _send(self, status, payload=None, raw=None):
-            body = raw if raw is not None else json.dumps(payload).encode()
-            self.send_response(status)
-            self.send_header(
-                "Content-Type",
-                "application/octet-stream" if raw is not None else "application/json",
-            )
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-
-        def _error(self, status, code, message):
-            self._send(
-                status,
-                {
-                    "code": code,
-                    "message": message,
-                    "request_id": "req-123",
-                    "details": None,
-                },
-            )
-
-        def _handle(self):
-            url = urlsplit(self.path)
-            query = {k: v[0] for k, v in parse_qs(url.query).items()}
-            body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
-            state.requests.append(
-                (self.command, url.path, query, self.headers.get("Authorization"))
-            )
-            if self.headers.get("Authorization") != f"Bearer {KEY}":
-                return self._error(401, "INFRA_UNAUTHORIZED", "Invalid API key")
-            if state.fail_with:
-                return self._error(*state.fail_with)
-            if not url.path.startswith(PREFIX + "/"):
-                return self._error(404, "INFRA_NOT_FOUND", "Not Found")
-            operation = url.path[len(PREFIX) + 1 :]
-            if self.command == "GET" and operation == "entries":
-                found = state.entries(
-                    query.get("prefix"), query.get("recursive", "true") == "true"
-                )
-                limit, offset = (
-                    int(query.get("limit", 1000)),
-                    int(query.get("offset", 0)),
-                )
-                page = found[offset : offset + limit]
-                return self._send(
-                    200,
-                    {
-                        "snapshot_id": "s",
-                        "entries": page,
-                        "limit": limit,
-                        "offset": offset,
-                        "has_more": offset + limit < len(found),
-                    },
-                )
-            changed = []
-            if operation == "files" and self.command in ("PUT", "DELETE"):
-                changed = [query["path"]]
-            elif operation == "files/move" and self.command == "POST":
-                changed = list(json.loads(body).values())
-            for path in changed:
-                if path.split("/")[0] == ".blockparty":
-                    return self._error(
-                        400,
-                        "INFRA_VALIDATION_FAILED",
-                        f"system-managed paths cannot be edited via VFS APIs: {path}",
-                    )
-            if operation == "files" and self.command == "GET":
-                if query["path"] not in state.files:
-                    return self._error(404, "INFRA_NOT_FOUND", "File not found")
-                return self._send(200, raw=state.files[query["path"]])
-            if operation == "files" and self.command == "PUT":
-                if not body:
-                    return self._error(
-                        422, "INFRA_VALIDATION_FAILED", "Upload payload is empty."
-                    )
-                state.files[query["path"]] = body
-                return self._send(201, {"path": query["path"], "size_bytes": len(body)})
-            if operation == "files" and self.command == "DELETE":
-                if query["path"] not in state.files:
-                    return self._error(404, "INFRA_NOT_FOUND", "File not found")
-                del state.files[query["path"]]
-                return self._send(200, {"path": query["path"]})
-            if operation == "files/move" and self.command == "POST":
-                move = json.loads(body)
-                if move["from"] not in state.files:
-                    return self._error(404, "INFRA_NOT_FOUND", "File not found")
-                if move["to_path"] in state.files:
-                    return self._error(
-                        409, "INFRA_CONFLICT", "destination is occupied."
-                    )
-                state.files[move["to_path"]] = state.files.pop(move["from"])
-                return self._send(
-                    200, {"from_path": move["from"], "to_path": move["to_path"]}
-                )
-            return self._error(404, "INFRA_NOT_FOUND", "Not Found")
-
-        do_GET = do_PUT = do_POST = do_DELETE = _handle
-
-        def log_message(self, *args):
-            pass
-
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    threading.Thread(
-        target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True
-    ).start()
-    state.url = f"http://127.0.0.1:{server.server_port}"
-    yield state
-    server.shutdown()
-    server.server_close()
-
-
-@pytest.fixture(autouse=True)
-def clean_environment(monkeypatch):
-    for name in (
-        WORKSPACE_ROOT_ENV,
-        "SEMA4AI_BASE_URL",
-        "SEMA4AI_PROJECT_ID",
-        "SEMA4AI_API_KEY",
-    ):
-        monkeypatch.delenv(name, raising=False)
-
-
-@pytest.fixture
-def library(api):
-    return Sema4AI(project_id=PROJECT, api_key=KEY, base_url=api.url)
 
 
 class TestConfiguration:
@@ -439,9 +248,9 @@ class TestRemoteFiles:
             library.move_workspace_file("nope.txt", "x.txt")
         with pytest.raises(WorkspaceFileNotFoundError):
             library.move_workspace_file("nope.txt", "notes.txt", overwrite=True)
-        assert api.files["notes.txt"] == b"hello", (
-            "target must survive a failed overwrite move"
-        )
+        assert (
+            api.files["notes.txt"] == b"hello"
+        ), "target must survive a failed overwrite move"
 
     def test_server_conflict_on_move_is_file_exists(self, api):
         # The destination appears between the check and the move.

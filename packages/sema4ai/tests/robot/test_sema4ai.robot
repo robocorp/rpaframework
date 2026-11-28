@@ -50,3 +50,8 @@ Managed Content Is Protected
 
 Projects Need The Platform
     Run Keyword And Expect Error    *platform SDK*    List Projects
+
+Workflow And Work Item Keywords Need Project API Settings
+    Run Keyword And Expect Error    *project REST API*    List Workflows
+    Run Keyword And Expect Error    *project REST API*    List Work Items
+    Run Keyword And Expect Error    *project REST API*    List Runs

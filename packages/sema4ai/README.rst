@@ -26,6 +26,18 @@ What it does
     machine) the same keywords use the project's REST API with a project API
     key, which is created in the project's settings.
 
+- **Workflows and work items.** ``List Workflows`` and ``Get Workflow`` (by ID
+  or name) describe the project's workflows. ``Create Work Item`` and
+  ``Create Work Items`` submit work to one, ``Wait For Work Item`` and
+  ``Wait For Work Items`` wait for it to finish, and ``Get Work Item``,
+  ``Get Work Item Outputs``, ``Get Work Item Statuses``, ``List Work Items``,
+  ``Rerun Work Item`` and ``Archive Work Items`` cover the rest of a work
+  item's life. These always use the project REST API.
+
+- **Runs and tasks.** ``List Runs``, ``Get Run``, ``List Tasks`` and
+  ``Get Task`` show what the project's agent and background tasks have been
+  doing, for monitoring. Also through the project REST API.
+
 - **Projects.** ``List Projects`` and ``Get Project`` return the projects the
   current run can see, through the platform SDK. These work on the platform
   only.
@@ -84,6 +96,26 @@ a vault instead of writing it into the robot:
 
 The same settings can come from the environment variables ``SEMA4AI_BASE_URL``,
 ``SEMA4AI_PROJECT_ID`` and ``SEMA4AI_API_KEY``.
+
+Submit work to a workflow and wait for the result:
+
+.. code-block:: python
+
+    created = sema4.create_work_item(
+        "Invoice processing", payload={"number": "INV-1"}, title="Invoice INV-1"
+    )
+    done = sema4.wait_for_work_item("Invoice processing", created, timeout=1800)
+    print(done["work_item"]["status"])
+    outputs = {output["key"]: output["value"] for output in done["outputs"]}
+
+.. code-block:: robotframework
+
+    *** Tasks ***
+    Process an invoice
+        ${created}=    Create Work Item    Invoice processing
+        ...    payload=${invoice}    title=Invoice ${invoice}[number]
+        ${done}=    Wait For Work Item    Invoice processing    ${created}
+        Should Be Equal    ${done}[work_item][status]    succeeded
 
 To develop and test against a local copy of a workspace, point the library at a
 directory: ``Sema4AI(workspace_root="path/to/copy")``.
