@@ -1,5 +1,7 @@
 """Exceptions raised by the ``RPA.Sema4AI`` library."""
 
+from typing import Any
+
 
 class Sema4AIError(RuntimeError):
     """Base class for every error the library raises on purpose."""
@@ -14,16 +16,23 @@ class ApiError(Sema4AIError):
 
     ``status`` is the HTTP status code, ``code`` the platform's machine-readable
     error code (such as ``INFRA_NOT_FOUND``) and ``request_id`` the platform's
-    identifier of the request, when it gave one.
+    identifier of the request, when it gave one. ``details`` holds the entries
+    the platform added to the error, as it sent them; it is empty for most errors.
     """
 
     def __init__(
-        self, message: str, status: int = 0, code: str = "", request_id: str = ""
+        self,
+        message: str,
+        status: int = 0,
+        code: str = "",
+        request_id: str = "",
+        details: list[Any] | None = None,
     ):
         super().__init__(message)
         self.status = status
         self.code = code
         self.request_id = request_id
+        self.details = list(details or [])
 
 
 class NotFoundError(ApiError, LookupError):

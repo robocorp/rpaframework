@@ -28,6 +28,16 @@ TWIN_B = "3c4d5e6f-7a8b-4c9d-0e1f-2a3b4c5d6e7f"
 RUN = "4d5e6f7a-8b9c-4d0e-1f2a-3b4c5d6e7f80"
 TASK = "5e6f7a8b-9c0d-4e1f-2a3b-4c5d6e7f8091"
 STAMP = "2026-11-20T10:00:00Z"
+REPLAY_TOKEN = "replay-token-1"
+WORK_ITEM_STATUSES = {
+    "queued",
+    "running",
+    "blocked",
+    "waiting_for_children",
+    "succeeded",
+    "failed",
+    "cancelled",
+}
 
 
 def record(work_item_id, workflow_id=WORKFLOW, status="succeeded", **extra):
@@ -72,6 +82,8 @@ class FakeProjectApi:
             self.workflow(TWIN_B, "twin"),
         ]
         self.work_items = {}
+        self.replay_needs_confirmation = set()
+        self.cancel_reasons = {}
         self.outputs = {}
         self.inputs = {}
         for index, (status, workflow) in enumerate(
@@ -233,14 +245,14 @@ def make_handler(state):
             self.end_headers()
             self.wfile.write(body)
 
-        def _error(self, status, code, message):
+        def _error(self, status, code, message, details=None):
             self._send(
                 status,
                 {
                     "code": code,
                     "message": message,
                     "request_id": "req-123",
-                    "details": None,
+                    "details": details,
                 },
             )
 
@@ -340,8 +352,23 @@ def make_handler(state):
             return self._send(200, payload)
 
         def _work_item_list(self, items, query):
+            # Both filters are comma-separated lists, as observed on the live service.
             if query.get("status"):
-                items = [i for i in items if i["status"] == query["status"]]
+                statuses = query["status"].split(",")
+                if not set(statuses) <= WORK_ITEM_STATUSES:
+                    return self._error(
+                        422, "INFRA_VALIDATION_FAILED", "Request validation failed."
+                    )
+                items = [i for i in items if i["status"] in statuses]
+            if query.get("workflow"):
+                wanted = query["workflow"].split(",")
+                items = [i for i in items if i["workflow_definition_id"] in wanted]
+            if query.get("ended_since"):
+                items = [
+                    i
+                    for i in items
+                    if (i.get("completed_at") or "") >= query["ended_since"]
+                ]
             if query.get("include_archived", "false") != "true":
                 items = [i for i in items if not i.get("archived_at")]
             return self._page(items, query, "work_items", 10000)
@@ -531,21 +558,58 @@ def make_handler(state):
             if len(rest) == 1 and command == "GET":
                 return self._send(200, state.detail(work_item_id))
             if rest[1:] == ["rerun"] and command == "POST":
-                if query.get("start", "beginning") not in ("beginning", "failed_step"):
+                start = query.get("start", "beginning")
+                if start not in ("beginning", "failed_step", "output_check"):
                     return self._error(422, "INFRA_VALIDATION_FAILED", "bad start")
-                if (
-                    query.get("start") == "failed_step"
-                    and owned[work_item_id]["status"] != "failed"
-                ):
+                if start != "beginning" and owned[work_item_id]["status"] != "failed":
                     # As observed on the live service.
                     return self._error(
                         409,
                         "WORK_ITEM_RERUN_REFUSED",
                         "Only a failed run can be resumed, and this run succeeded.",
                     )
+                if (
+                    start == "failed_step"
+                    and work_item_id in state.replay_needs_confirmation
+                    and query.get("confirmation_token") != REPLAY_TOKEN
+                ):
+                    # From the OpenAPI document; not reproduced on the live service.
+                    return self._error(
+                        409,
+                        "WORK_ITEM_REPLAY_CONFIRMATION_REQUIRED",
+                        "Resuming repeats a completed step.",
+                        [{"confirmation_token": REPLAY_TOKEN}],
+                    )
                 owned[work_item_id]["status"] = "queued"
                 owned[work_item_id]["active_flow_id"] = f"flow2-{work_item_id}"
                 return self._send(200, {"work_item": state.detail(work_item_id)})
+            if rest[1:] == ["cancel"] and command == "POST":
+                # As observed on the live service.
+                if payload is None:
+                    return self._error(
+                        422, "INFRA_VALIDATION_FAILED", "Request body is empty."
+                    )
+                if len(payload.get("reason") or "") > 500:
+                    return self._error(
+                        422, "INFRA_VALIDATION_FAILED", "Request validation failed."
+                    )
+                if owned[work_item_id]["status"] not in ("queued", "running"):
+                    return self._error(
+                        409,
+                        "INFRA_CONFLICT",
+                        "The work item is not running, so there is nothing to cancel.",
+                    )
+                owned[work_item_id]["status"] = "cancelled"
+                owned[work_item_id]["active_flow_id"] = None
+                state.cancel_reasons[work_item_id] = payload.get("reason")
+                return self._send(
+                    200,
+                    {
+                        "work_item_id": work_item_id,
+                        "cancellation_pending": False,
+                        "already_finished": False,
+                    },
+                )
             if len(rest) == 4 and rest[1] == "flows" and rest[3] == "poll":
                 refs = [{"index": 0, "work_item_id": work_item_id, "flow_id": rest[2]}]
                 return self._send(200, self._bulk_status(owned, refs, True))

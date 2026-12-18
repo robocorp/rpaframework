@@ -21,7 +21,7 @@ Latest versions
   (``List Workflows``, ``Get Workflow``, ``List Work Items``, ``Get Work Item``,
   ``Create Work Item``, ``Create Work Items``, ``Get Work Item Statuses``,
   ``Wait For Work Items``, ``Wait For Work Item``, ``Get Work Item Outputs``,
-  ``Rerun Work Item``, ``Archive Work Items``), monitoring keywords (``List Runs``,
+  ``Rerun Work Item``, ``Cancel Work Item``, ``Archive Work Items``), monitoring keywords (``List Runs``,
   ``Get Run``, ``List Tasks``, ``Get Task``) and project keywords (``List Projects``,
   ``Get Project``, on the platform only). The file keywords work on the platform, where
   the project's files are a local directory, and outside it through the project REST API

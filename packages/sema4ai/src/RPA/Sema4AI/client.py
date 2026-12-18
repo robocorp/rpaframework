@@ -130,12 +130,15 @@ class ProjectApiClient:
 
     def _error(self, method: str, path: str, exc: urllib.error.HTTPError) -> ApiError:
         code, message, request_id = "", "", ""
+        details: list[Any] = []
         try:
             payload = json.loads(exc.read().decode("utf-8", errors="replace"))
             if isinstance(payload, dict):
                 code = str(payload.get("code") or "")
                 message = str(payload.get("message") or "")
                 request_id = str(payload.get("request_id") or "")
+                if isinstance(payload.get("details"), list):
+                    details = payload["details"]
         except (ValueError, OSError):
             pass
         detail = f"{exc.code} {code}".strip()
@@ -150,7 +153,7 @@ class ProjectApiClient:
                 f"{self.project_id}"
             )
         kind = NotFoundError if exc.code == 404 else ApiError
-        return kind(text, exc.code, code, request_id)
+        return kind(text, exc.code, code, request_id, details)
 
     def json(
         self,

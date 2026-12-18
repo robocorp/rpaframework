@@ -748,26 +748,31 @@ class Sema4AI:
 
     def list_work_items(
         self,
-        workflow: str | None = None,
-        status: str | None = None,
+        workflow: str | list[str] | None = None,
+        status: str | list[str] | None = None,
         include_archived: bool = False,
         created_since: str | datetime | None = None,
         created_before: str | datetime | None = None,
         updated_since: str | datetime | None = None,
         updated_before: str | datetime | None = None,
+        ended_since: str | datetime | None = None,
+        ended_before: str | datetime | None = None,
     ) -> list[Json]:
-        """List the work items of one workflow, or of the whole project.
+        """List the work items of one workflow, of several, or of the whole project.
 
-        :param workflow: Workflow ID or name. Leave empty for every workflow.
-        :param status: Only work items in this state: ``queued``, ``running``,
-            ``blocked``, ``waiting_for_children``, ``succeeded``, ``failed`` or
-            ``cancelled``.
+        :param workflow: Workflow ID or name, or a list of them (at most 100).
+            Leave empty for every workflow.
+        :param status: Only work items in this state, or in one of a list of
+            states: ``queued``, ``running``, ``blocked``,
+            ``waiting_for_children``, ``succeeded``, ``failed`` or ``cancelled``.
         :param include_archived: Include archived work items.
         :param created_since: Only work items created at or after this time,
             as a ``datetime`` or an ISO 8601 string.
         :param created_before: Only work items created before this time.
         :param updated_since: Only work items updated at or after this time.
         :param updated_before: Only work items updated before this time.
+        :param ended_since: Only work items that ended at or after this time.
+        :param ended_before: Only work items that ended before this time.
         :return: One dictionary per work item, as the platform returns it. The
             keys automation code usually needs are ``work_item_id``,
             ``workflow_definition_id``, ``title``, ``status``, ``outcome``,
@@ -788,17 +793,22 @@ class Sema4AI:
         .. code-block:: python
 
             failed = sema4.list_work_items("Invoice processing", status="failed")
+            ended = sema4.list_work_items(status=["failed", "cancelled"])
         """
-        filters = {
-            "status": status,
+        filters: dict[str, Any] = {
+            "status": _values(status) or None,
             "include_archived": include_archived,
             "created_since": _timestamp(created_since),
             "created_before": _timestamp(created_before),
             "updated_since": _timestamp(updated_since),
             "updated_before": _timestamp(updated_before),
+            "ended_since": _timestamp(ended_since),
+            "ended_before": _timestamp(ended_before),
         }
-        workflow_id = self._workflow_id(workflow) if workflow else None
-        return self.api.list_work_items(workflow_id, **filters)
+        workflow_ids = [self._workflow_id(item) for item in _values(workflow)]
+        if len(workflow_ids) == 1:
+            return self.api.list_work_items(workflow_ids[0], **filters)
+        return self.api.list_work_items(workflow=workflow_ids or None, **filters)
 
     def get_work_item(self, workflow: str, work_item_id: str) -> Json:
         """Return one work item with its inputs, outputs and recent runs.
@@ -1066,15 +1076,27 @@ class Sema4AI:
             time.sleep(min(float(interval), remaining))
 
     def rerun_work_item(
-        self, workflow: str, work_item_id: str, start: str = "beginning"
+        self,
+        workflow: str,
+        work_item_id: str,
+        start: str = "beginning",
+        confirmation_token: str | None = None,
     ) -> Json:
         """Run a work item again.
 
         :param workflow: Workflow ID or name.
         :param work_item_id: ID of the work item.
-        :param start: ``beginning`` to run every step again, or ``failed_step``
-            to continue from the step that failed. The platform allows
-            ``failed_step`` only for a work item whose last run failed.
+        :param start: ``beginning`` to run every step again, ``failed_step`` to
+            continue from the step that failed, or ``output_check`` to repeat
+            only the check of the outputs, without running any step, for
+            example after a person added a missing output. The platform allows
+            ``failed_step`` and ``output_check`` only for a work item whose last
+            run failed.
+        :param confirmation_token: Token that confirms a ``failed_step`` rerun
+            which has to repeat a step that already completed. The platform
+            refuses such a rerun with the error code
+            ``WORK_ITEM_REPLAY_CONFIRMATION_REQUIRED`` and gives the token to
+            send back; the error's ``details`` hold what the platform sent.
         :return: The platform's detail object, as in ``Get Work Item``. Its
             ``work_item.active_flow_id`` is the new run, which is what
             ``Wait For Work Item`` follows.
@@ -1095,9 +1117,50 @@ class Sema4AI:
             item = sema4.rerun_work_item("Invoice processing", work_item_id, "failed_step")
         """
         result = self.api.rerun_work_item(
-            self._workflow_id(workflow), work_item_id, start
+            self._workflow_id(workflow), work_item_id, start, confirmation_token
         )
         self.logger.info("Rerunning work item %s from %s", work_item_id, start)
+        return result
+
+    def cancel_work_item(
+        self, workflow: str, work_item_id: str, reason: str | None = None
+    ) -> Json:
+        """Cancel a work item that is still being processed.
+
+        The cancellation is final: the work item ends as ``cancelled``, together
+        with the work it delegated. ``Rerun Work Item`` can start it again.
+
+        :param workflow: Workflow ID or name.
+        :param work_item_id: ID of the work item.
+        :param reason: Why the work item is cancelled, at most 500 characters.
+            The platform keeps it in the audit event of the cancellation.
+        :return: A dictionary with ``work_item_id`` and
+            ``cancellation_pending``, which is ``True`` while the platform is
+            still interrupting the run. ``Wait For Work Item`` returns once the
+            work item has ended.
+        :raises NotFoundError: The workflow or the work item does not exist.
+        :raises ApiError: The work item is not running, so there is nothing to
+            cancel (status 409).
+
+        Robot Framework example:
+
+        .. code-block:: robotframework
+
+            ${receipt}=    Cancel Work Item    Invoice processing    ${work_item_id}
+            ...    reason=Sent twice by mistake
+
+        Python example:
+
+        .. code-block:: python
+
+            sema4.cancel_work_item(
+                "Invoice processing", work_item_id, reason="Sent twice by mistake"
+            )
+        """
+        result = self.api.cancel_work_item(
+            self._workflow_id(workflow), work_item_id, reason
+        )
+        self.logger.info("Cancelled work item %s", work_item_id)
         return result
 
     def archive_work_items(
@@ -1303,6 +1366,14 @@ class Sema4AI:
             print(task["task"]["status"], len(task["attempts"]))
         """
         return self.api.get_task(task_id, attempts_limit)
+
+
+def _values(value: str | list[str] | tuple[str, ...] | None) -> list[str]:
+    """Return one value or a list of values as a list without empty entries."""
+    if value is None:
+        return []
+    items = [value] if isinstance(value, str) else list(value)
+    return [str(item).strip() for item in items if str(item or "").strip()]
 
 
 def _timestamp(value: str | datetime | None) -> str | None:

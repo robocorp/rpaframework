@@ -10,6 +10,7 @@ from conftest import (
     OTHER_WORKFLOW,
     PROJECT,
     PROJECT_PREFIX,
+    REPLAY_TOKEN,
     RUN,
     TASK,
     WORKFLOW,
@@ -213,6 +214,58 @@ class TestListWorkItems:
         assert query["updated_before"] == "2026-12-01T00:00:00Z"
         assert "status" not in query and "created_before" not in query
 
+    def test_several_statuses_go_out_comma_separated(self, library, api):
+        items = library.list_work_items(status=["failed", "running"])
+
+        assert {i["work_item_id"] for i in items} == {ITEM_FAILED, ITEM_RUNNING}
+        assert api.requests[-1][2]["status"] == "failed,running"
+
+    def test_an_unknown_status_is_refused_by_the_platform(self, library):
+        with pytest.raises(ApiError, match="422 INFRA_VALIDATION_FAILED"):
+            library.list_work_items(status=["failed", "done"])
+
+    @pytest.mark.parametrize("status", ["", [], [""], None])
+    def test_an_empty_status_is_no_filter(self, library, api, status):
+        assert len(library.list_work_items(status=status)) == 4
+        assert "status" not in api.requests[-1][2]
+
+    def test_several_workflows_use_the_project_listing(self, library, api):
+        items = library.list_work_items(["Invoice processing", OTHER_WORKFLOW])
+
+        assert {i["work_item_id"] for i in items} == {
+            ITEM_OK,
+            ITEM_FAILED,
+            ITEM_RUNNING,
+            ITEM_OTHER,
+        }
+        assert paths(api, "GET")[-1] == "work-items"
+        assert api.requests[-1][2]["workflow"] == f"{WORKFLOW},{OTHER_WORKFLOW}"
+
+    def test_a_list_of_one_workflow_uses_its_own_listing(self, library, api):
+        items = library.list_work_items([OTHER_WORKFLOW])
+
+        assert [i["work_item_id"] for i in items] == [ITEM_OTHER]
+        assert paths(api, "GET") == [f"workflows/{OTHER_WORKFLOW}/work-items"]
+        assert "workflow" not in api.requests[-1][2]
+
+    def test_an_unknown_workflow_in_a_list_is_not_dropped(self, library, api):
+        with pytest.raises(NotFoundError, match="No workflow named 'Nope'"):
+            library.list_work_items(["Invoice processing", "Nope"])
+        assert "work-items" not in paths(api)
+
+    def test_too_many_workflows_never_reach_the_api(self, library, api):
+        with pytest.raises(Sema4AIError, match="At most 100 workflows.*not 101"):
+            library.list_work_items([WORKFLOW] * 101)
+        assert not api.requests
+
+    def test_ended_filters_are_sent(self, library, api):
+        since = datetime(2026, 12, 1, tzinfo=timezone.utc)
+
+        assert library.list_work_items(ended_since=since, ended_before="2027") == []
+        sent = api.requests[-1][2]
+        assert sent["ended_since"] == "2026-12-01T00:00:00+00:00"
+        assert sent["ended_before"] == "2027"
+
     def test_archived_items_are_hidden_by_default(self, library, api):
         api.work_items[ITEM_FAILED]["archived_at"] = "2026-11-21T00:00:00Z"
 
@@ -353,9 +406,101 @@ class TestWorkItem:
         assert e.value.status == 409
 
     def test_rerun_start_is_checked_first(self, library, api):
-        with pytest.raises(Sema4AIError, match="beginning, failed_step"):
+        with pytest.raises(Sema4AIError, match="beginning, failed_step, output_check"):
             library.rerun_work_item(WORKFLOW, ITEM_FAILED, start="middle")
         assert not api.requests
+
+    def test_rerun_of_the_output_check(self, library, api):
+        detail = library.rerun_work_item(WORKFLOW, ITEM_FAILED, start="output_check")
+
+        assert detail["work_item"]["status"] == "queued"
+        assert api.requests[-1][2] == {"start": "output_check"}
+
+    def test_output_check_of_a_succeeded_item_is_refused(self, library):
+        with pytest.raises(ApiError, match="409 WORK_ITEM_RERUN_REFUSED"):
+            library.rerun_work_item(WORKFLOW, ITEM_OK, start="output_check")
+
+    def test_replay_confirmation_is_reported_and_then_accepted(self, library, api):
+        api.replay_needs_confirmation.add(ITEM_FAILED)
+
+        with pytest.raises(ApiError, match="CONFIRMATION_REQUIRED") as refused:
+            library.rerun_work_item(WORKFLOW, ITEM_FAILED, start="failed_step")
+        assert refused.value.code == "WORK_ITEM_REPLAY_CONFIRMATION_REQUIRED"
+        assert refused.value.details == [{"confirmation_token": REPLAY_TOKEN}]
+        assert api.work_items[ITEM_FAILED]["status"] == "failed"
+
+        with pytest.raises(ApiError, match="CONFIRMATION_REQUIRED"):
+            library.rerun_work_item(
+                WORKFLOW, ITEM_FAILED, "failed_step", confirmation_token="guess"
+            )
+
+        detail = library.rerun_work_item(
+            WORKFLOW, ITEM_FAILED, "failed_step", confirmation_token=REPLAY_TOKEN
+        )
+        assert detail["work_item"]["status"] == "queued"
+        assert api.requests[-1][2] == {
+            "start": "failed_step",
+            "confirmation_token": REPLAY_TOKEN,
+        }
+
+    def test_cancel_a_running_item(self, library, api):
+        receipt = library.cancel_work_item(
+            "Invoice processing", ITEM_RUNNING, reason="  Sent twice  "
+        )
+
+        assert receipt == {
+            "work_item_id": ITEM_RUNNING,
+            "cancellation_pending": False,
+            "already_finished": False,
+        }
+        assert api.bodies[-1] == {"reason": "Sent twice"}
+        assert paths(api, "POST") == [
+            f"workflows/{WORKFLOW}/work-items/{ITEM_RUNNING}/cancel"
+        ]
+        assert library.get_work_item(WORKFLOW, ITEM_RUNNING)["work_item"]["status"] == (
+            "cancelled"
+        )
+
+    @pytest.mark.parametrize("reason", [None, "", "   "])
+    def test_cancel_without_a_reason_still_sends_a_body(self, library, api, reason):
+        library.cancel_work_item(WORKFLOW, ITEM_RUNNING, reason=reason)
+
+        assert api.bodies[-1] == {"reason": None}
+
+    @pytest.mark.parametrize("item", [ITEM_OK, ITEM_FAILED])
+    def test_cancelling_a_finished_item_is_refused_by_the_platform(
+        self, library, api, item
+    ):
+        with pytest.raises(ApiError, match="409 INFRA_CONFLICT.*not running") as e:
+            library.cancel_work_item(WORKFLOW, item)
+        assert e.value.status == 409
+        assert api.work_items[item]["status"] != "cancelled"
+
+    def test_cancelling_twice_is_refused_the_second_time(self, library):
+        library.cancel_work_item(WORKFLOW, ITEM_RUNNING)
+
+        with pytest.raises(ApiError, match="409 INFRA_CONFLICT"):
+            library.cancel_work_item(WORKFLOW, ITEM_RUNNING)
+
+    def test_cancel_a_missing_item(self, library):
+        with pytest.raises(NotFoundError):
+            library.cancel_work_item(WORKFLOW, MISSING)
+
+    def test_cancel_through_the_wrong_workflow(self, library, api):
+        with pytest.raises(NotFoundError):
+            library.cancel_work_item(OTHER_WORKFLOW, ITEM_RUNNING)
+        assert api.work_items[ITEM_RUNNING]["status"] == "running"
+
+    def test_an_overlong_cancel_reason_never_reaches_the_api(self, library, api):
+        with pytest.raises(Sema4AIError, match="at most 500 characters, not 501"):
+            library.cancel_work_item(WORKFLOW, ITEM_RUNNING, reason="x" * 501)
+        assert not api.requests
+        library.cancel_work_item(WORKFLOW, ITEM_RUNNING, reason="x" * 500)
+
+    def test_cancel_id_is_url_quoted(self, library, api):
+        with pytest.raises(NotFoundError):
+            library.cancel_work_item(WORKFLOW, "../../workflows")
+        assert api.requests[-1][1].endswith("/work-items/..%2F..%2Fworkflows/cancel")
 
     def test_archive_and_unarchive(self, library, api):
         result = library.archive_work_items(WORKFLOW, [ITEM_OK, ITEM_FAILED, MISSING])

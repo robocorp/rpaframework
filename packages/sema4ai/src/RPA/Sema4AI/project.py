@@ -27,7 +27,10 @@ POLL_BATCH = 1000
 ARCHIVE_BATCH = 500
 OUTPUTS_BATCH = 200
 
-RERUN_STARTS = ("beginning", "failed_step")
+WORKFLOW_FILTER_MAX = 100
+CANCEL_REASON_MAX = 500
+
+RERUN_STARTS = ("beginning", "failed_step", "output_check")
 
 logger = logging.getLogger(__name__)
 
@@ -136,10 +139,27 @@ class ProjectApi:
     def list_work_items(
         self, workflow_id: str | None = None, **filters: Any
     ) -> list[Json]:
-        """Return the work items of one workflow, or of the whole project."""
+        """Return the work items of one workflow, or of the whole project.
+
+        The ``status`` and ``workflow`` filters take one value or a list of
+        them; the API reads a list as comma-separated values.
+        """
         path = "work-items"
         if workflow_id:
             path = f"workflows/{quoted(workflow_id, 'workflow ID')}/work-items"
+        workflows = filters.get("workflow")
+        if (
+            isinstance(workflows, (list, tuple))
+            and len(workflows) > WORKFLOW_FILTER_MAX
+        ):
+            raise Sema4AIError(
+                f"At most {WORKFLOW_FILTER_MAX} workflows can be listed at once, "
+                f"not {len(workflows)}"
+            )
+        for key in ("status", "workflow"):
+            value = filters.get(key)
+            if isinstance(value, (list, tuple)):
+                filters[key] = ",".join(str(item) for item in value) or None
         return list(
             self.client.pages(
                 path,
@@ -233,7 +253,11 @@ class ProjectApi:
         return merged
 
     def rerun_work_item(
-        self, workflow_id: str, work_item_id: str, start: str = "beginning"
+        self,
+        workflow_id: str,
+        work_item_id: str,
+        start: str = "beginning",
+        confirmation_token: str | None = None,
     ) -> Json:
         """Run a work item again and return its detail object."""
         if start not in RERUN_STARTS:
@@ -243,8 +267,25 @@ class ProjectApi:
         path = self._work_items(
             workflow_id, f"/{quoted(work_item_id, 'work item ID')}/rerun"
         )
-        result = self.client.json("POST", path, {"start": start}, body=b"")
+        query = {"start": start, "confirmation_token": confirmation_token or None}
+        result = self.client.json("POST", path, query, body=b"")
         return self._unwrap(result, "work_item")
+
+    def cancel_work_item(
+        self, workflow_id: str, work_item_id: str, reason: str | None = None
+    ) -> Json:
+        """Cancel a running work item for good and return the platform's receipt."""
+        reason = str(reason).strip() if reason is not None else ""
+        if len(reason) > CANCEL_REASON_MAX:
+            raise Sema4AIError(
+                f"A cancellation reason can be at most {CANCEL_REASON_MAX} "
+                f"characters, not {len(reason)}"
+            )
+        path = self._work_items(
+            workflow_id, f"/{quoted(work_item_id, 'work item ID')}/cancel"
+        )
+        # The API refuses an empty body, so a missing reason is sent as null.
+        return self.client.json("POST", path, payload={"reason": reason or None})
 
     def archive_work_items(
         self, workflow_id: str, work_item_ids: list[str], archived: bool = True

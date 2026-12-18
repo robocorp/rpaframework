@@ -31,8 +31,8 @@ What it does
   ``Create Work Items`` submit work to one, ``Wait For Work Item`` and
   ``Wait For Work Items`` wait for it to finish, and ``Get Work Item``,
   ``Get Work Item Outputs``, ``Get Work Item Statuses``, ``List Work Items``,
-  ``Rerun Work Item`` and ``Archive Work Items`` cover the rest of a work
-  item's life. These always use the project REST API.
+  ``Rerun Work Item``, ``Cancel Work Item`` and ``Archive Work Items`` cover
+  the rest of a work item's life. These always use the project REST API.
 
 - **Runs and tasks.** ``List Runs``, ``Get Run``, ``List Tasks`` and
   ``Get Task`` show what the project's agent and background tasks have been
