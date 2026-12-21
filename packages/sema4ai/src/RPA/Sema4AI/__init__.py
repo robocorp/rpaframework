@@ -904,6 +904,11 @@ class Sema4AI:
             ``title``) or an ``error``. The receipts are what
             ``Wait For Work Items`` takes.
 
+        More than 1000 items are sent in several requests. If a later request
+        fails, the error's ``partial_result`` attribute holds this same
+        dictionary for the items submitted so far. Give every item an
+        ``external_key`` to make submitting the whole list again safe.
+
         Robot Framework example:
 
         .. code-block:: robotframework
@@ -991,7 +996,7 @@ class Sema4AI:
         :param work_items: The work items to wait for, as in
             ``Get Work Item Statuses``.
         :param timeout: Seconds to wait before giving up.
-        :param interval: Seconds between two status checks.
+        :param interval: Seconds between two status checks, more than 0.
         :return: The final statuses, as in ``Get Work Item Statuses``. Check
             ``all_succeeded`` or the ``counts``: a finished work item may have
             failed or been cancelled.
@@ -1029,7 +1034,7 @@ class Sema4AI:
         :param work_item: The work item: its ID, or what ``Create Work Item``,
             ``Get Work Item`` or ``List Work Items`` returned for it.
         :param timeout: Seconds to wait before giving up.
-        :param interval: Seconds between two status checks.
+        :param interval: Seconds between two status checks, more than 0.
         :return: The platform's detail object, as in ``Get Work Item``. Check
             ``work_item.status``: a finished work item may have failed or been
             cancelled.
@@ -1061,7 +1066,14 @@ class Sema4AI:
         timeout: float,
         interval: float,
     ) -> Json:
-        deadline = time.monotonic() + float(timeout)
+        timeout, interval = float(timeout), float(interval)
+        if interval <= 0:
+            raise ValueError(
+                f"The interval must be more than 0 seconds, got {interval}"
+            )
+        if timeout < 0:
+            raise ValueError(f"The timeout cannot be negative, got {timeout}")
+        deadline = time.monotonic() + timeout
         while True:
             result = self.api.poll_work_items(workflow_id, references)
             if result["all_complete"]:
@@ -1073,7 +1085,7 @@ class Sema4AI:
                     f"{pending} of {result['total']} work items still running after "
                     f"{timeout} seconds: {result['counts']}"
                 )
-            time.sleep(min(float(interval), remaining))
+            time.sleep(min(interval, remaining))
 
     def rerun_work_item(
         self,

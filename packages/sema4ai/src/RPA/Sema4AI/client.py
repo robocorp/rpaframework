@@ -29,6 +29,31 @@ Query = dict[str, Any]
 logger = logging.getLogger(__name__)
 
 
+class RefuseRedirects(urllib.request.HTTPRedirectHandler):
+    """Stop at a redirect instead of following it.
+
+    ``urllib`` repeats the request headers, the ``Authorization`` header with the
+    API key among them, at whatever address a redirect names. The project API
+    answers at the address it was asked at, so a redirect is treated as an error.
+    """
+
+    def redirect_request(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+        self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str
+    ) -> None:
+        return None
+
+
+OPENER = urllib.request.build_opener(RefuseRedirects)
+
+
+def redirect_target(location: str | None) -> str:
+    """Return the scheme and host of a redirect target, without path or query."""
+    parsed = urllib.parse.urlsplit(location or "")
+    if parsed.scheme and parsed.netloc:
+        return f"{parsed.scheme}://{parsed.hostname or ''}"
+    return "another path on the same host" if location else "an unnamed address"
+
+
 def check_settings(base_url: str, project_id: str, api_key: str) -> None:
     """Refuse blank settings and a base URL that would send the key in the clear."""
     for name, value in (
@@ -120,9 +145,16 @@ class ProjectApiClient:
             request.add_header("Content-Type", content_type)
         try:
             # The scheme was checked in check_settings, so only http(s) is opened.
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            with OPENER.open(request, timeout=self.timeout) as response:
                 return response.read()
         except urllib.error.HTTPError as exc:
+            if 300 <= exc.code < 400:
+                target = redirect_target(exc.headers.get("Location"))
+                raise Sema4AIError(
+                    f"{method} {path} was answered with a redirect ({exc.code}) to "
+                    f"{target}. Redirects are not followed, so that the API key is "
+                    f"sent only to {self.base_url}; check the base URL"
+                ) from None
             raise self._error(method, path, exc) from None
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             reason = getattr(exc, "reason", exc)

@@ -4,7 +4,13 @@ from typing import Any
 
 
 class Sema4AIError(RuntimeError):
-    """Base class for every error the library raises on purpose."""
+    """Base class for every error the library raises on purpose.
+
+    ``partial_result`` is set when ``Create Work Items`` fails after some of its
+    batches went through: it is the result for the work items submitted so far.
+    """
+
+    partial_result: dict[str, Any] | None = None
 
 
 class NotOnPlatformError(Sema4AIError):

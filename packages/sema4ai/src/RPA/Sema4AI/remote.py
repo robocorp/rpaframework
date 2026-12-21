@@ -144,6 +144,8 @@ class RemoteWorkspace:
     ) -> list[FileEntry]:
         """List the files under a workspace directory."""
         parts = split_workspace_path(prefix)
+        if parts and not include_managed and is_managed(parts[0]):
+            return []
         found = self._entries("/".join(parts) or None, recursive)
         if parts and not found:
             # Directories exist on the platform only while they hold a file, so

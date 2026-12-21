@@ -33,7 +33,10 @@ FileEntry = dict[str, str | int]
 
 def is_managed(first_part: str) -> bool:
     """Tell whether a top-level workspace name belongs to the platform."""
-    return first_part in MANAGED_NAMES or first_part.startswith(MANAGED_PREFIXES)
+    # Case-insensitive file systems (macOS, Windows) open ".BlockParty" as
+    # ".blockparty", and Windows also ignores trailing dots and spaces.
+    name = first_part.rstrip(". ").casefold()
+    return name in MANAGED_NAMES or name.startswith(MANAGED_PREFIXES)
 
 
 def find_workspace_root(explicit: PathLike | None = None) -> Path:
@@ -124,6 +127,9 @@ class Workspace:
             raise WorkspacePathError(
                 f"Workspace path {'/'.join(parts)!r} resolves outside the workspace"
             )
+        if writing and self.protect_managed:
+            # Nor may a link lead into a managed area under another name.
+            check_not_managed(list(resolved.relative_to(self.root).parts))
         return candidate
 
     def relative(self, absolute: Path) -> str:
@@ -166,6 +172,8 @@ class Workspace:
             raise WorkspaceFileNotFoundError(
                 f"Workspace path {os.fspath(prefix)!r} does not exist"
             )
+        if not include_managed and self._is_in_managed_area(start):
+            return []
         if start.is_file():
             return [self._entry(start)]
         entries = []
@@ -176,6 +184,10 @@ class Workspace:
                 continue
             entries.append(self._entry(found))
         return entries
+
+    def _is_in_managed_area(self, absolute: Path) -> bool:
+        parts = absolute.resolve(strict=False).relative_to(self.root).parts
+        return bool(parts) and is_managed(parts[0])
 
     def existing_file(self, path: PathLike) -> Path:
         """Return the absolute path of an existing workspace file."""

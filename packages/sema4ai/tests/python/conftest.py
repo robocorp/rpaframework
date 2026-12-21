@@ -127,6 +127,9 @@ class FakeProjectApi:
         self.requests = []
         self.bodies = []
         self.fail_with = None
+        self.redirect = None  # (status, location) answered to every request
+        self.fail_batch_from = None  # 1-based number of the first failing batch call
+        self.batch_calls = 0
         self.respond_raw = None
         self.finish_after_polls = None
         self.polls = 0
@@ -268,6 +271,12 @@ def make_handler(state):
                 return self._error(401, "INFRA_UNAUTHORIZED", "Invalid API key")
             if state.fail_with:
                 return self._error(*state.fail_with)
+            if state.redirect:
+                self.send_response(state.redirect[0])
+                self.send_header("Location", state.redirect[1])
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return None
             if state.respond_raw:
                 return self._send(state.respond_raw[0], raw=state.respond_raw[1])
             if url.path.startswith(PREFIX + "/"):
@@ -474,6 +483,9 @@ def make_handler(state):
                 )
             if rest == ["batch"] and command == "POST":
                 items = payload["items"]
+                state.batch_calls += 1
+                if state.fail_batch_from and state.batch_calls >= state.fail_batch_from:
+                    return self._error(503, "INFRA_UNAVAILABLE", "try again later")
                 if not 1 <= len(items) <= 1000:
                     return self._error(422, "INFRA_VALIDATION_FAILED", "too many")
                 outcomes = []

@@ -192,11 +192,23 @@ class ProjectApi:
         merged: Json = {"submitted": 0, "failed": 0, "items": []}
         base = 0
         for batch in chunks(requests, CREATE_BATCH):
-            result = self.client.json(
-                "POST",
-                self._work_items(workflow_id, "/batch"),
-                payload={"items": batch},
-            )
+            try:
+                result = self.client.json(
+                    "POST",
+                    self._work_items(workflow_id, "/batch"),
+                    payload={"items": batch},
+                )
+            except Sema4AIError as exc:
+                # Work items of the earlier batches exist; hand their receipts
+                # over so the caller does not have to submit them again.
+                exc.partial_result = merged
+                exc.args = (
+                    f"{exc.args[0] if exc.args else exc}. {merged['submitted']} of "
+                    f"{len(requests)} work items were submitted before this "
+                    "failure; their receipts are in the error's 'partial_result'",
+                    *exc.args[1:],
+                )
+                raise
             merged["submitted"] += int(result.get("submitted") or 0)
             merged["failed"] += int(result.get("failed") or 0)
             for outcome in result.get("items") or []:
