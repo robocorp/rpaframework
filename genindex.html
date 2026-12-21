@@ -103,6 +103,7 @@
 <li class="toctree-l1"><a class="reference internal" href="libraries/robotloglistener/index.html">RobotLogListener</a></li>
 <li class="toctree-l1"><a class="reference internal" href="libraries/salesforce/index.html">Salesforce</a></li>
 <li class="toctree-l1"><a class="reference internal" href="libraries/sap/index.html">SAP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="libraries/sema4ai/index.html">Sema4AI</a></li>
 <li class="toctree-l1"><a class="reference internal" href="libraries/slack/index.html">Slack</a></li>
 <li class="toctree-l1"><a class="reference internal" href="libraries/smartsheet/index.html">Smartsheet</a></li>
 <li class="toctree-l1"><a class="reference internal" href="libraries/tables/index.html">Tables</a></li>
@@ -247,6 +248,10 @@
 </li>
       <li><a href="libraries/cloud_google/python.html#RPA.Cloud.Google.Google.annotate_video">annotate_video() (RPA.Cloud.Google.Google method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.api">api (RPA.Sema4AI.Sema4AI property)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.errors.ApiError">ApiError</a>
+</li>
       <li><a href="libraries/excel_application/python.html#RPA.Excel.Application.Application.app">app (RPA.Excel.Application.Application property)</a>
 
       <ul>
@@ -287,6 +292,12 @@
 </li>
       <li><a href="libraries/archive/python.html#RPA.Archive.Archive.archive_folder_with_zip">archive_folder_with_zip() (RPA.Archive.Archive method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.project.ProjectApi.archive_work_items">archive_work_items() (RPA.Sema4AI.project.ProjectApi method)</a>
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.archive_work_items">(RPA.Sema4AI.Sema4AI method)</a>
+</li>
+      </ul></li>
       <li><a href="libraries/decision/python.html#RPA.Decision.Decision.ask_questions">ask_questions() (RPA.Decision.Decision method)</a>
 </li>
       <li><a href="libraries/cloud_aws/python.html#RPA.Cloud.AWS.AWS.assume_role">assume_role() (RPA.Cloud.AWS.AWS method)</a>
@@ -347,10 +358,12 @@
 </li>
       <li><a href="libraries/documentai_base64ai/python.html#RPA.DocumentAI.Base64AI.Base64AI.BASE_URL">BASE_URL (RPA.DocumentAI.Base64AI.Base64AI attribute)</a>
 </li>
-      <li><a href="libraries/hubspot/python.html#RPA.Hubspot.Hubspot.batch_input">batch_input (RPA.Hubspot.Hubspot property)</a>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.remote.RemoteWorkspace.base_url">base_url (RPA.Sema4AI.remote.RemoteWorkspace property)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="libraries/hubspot/python.html#RPA.Hubspot.Hubspot.batch_input">batch_input (RPA.Hubspot.Hubspot property)</a>
+</li>
       <li><a href="libraries/browser_selenium/python.html#RPA.Browser.Selenium.Selenium.block_urls">block_urls() (RPA.Browser.Selenium.Selenium method)</a>
 </li>
       <li><a href="libraries/desktop_operatingsystem/python.html#RPA.Desktop.OperatingSystem.OperatingSystem.boot_time_in_seconds_from_epoch">boot_time_in_seconds_from_epoch() (RPA.Desktop.OperatingSystem.OperatingSystem method)</a>
@@ -375,6 +388,12 @@
 </li>
       <li><a href="libraries/decision/python.html#RPA.Decision.backends.CallableBackend">CallableBackend (class in RPA.Decision.backends)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.project.ProjectApi.cancel_work_item">cancel_work_item() (RPA.Sema4AI.project.ProjectApi method)</a>
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.cancel_work_item">(RPA.Sema4AI.Sema4AI method)</a>
+</li>
+      </ul></li>
       <li><a href="libraries/filesystem/python.html#RPA.FileSystem.FileSystem.change_file_extension">change_file_extension() (RPA.FileSystem.FileSystem method)</a>
 </li>
       <li><a href="libraries/openai/python.html#RPA.OpenAI.OpenAI.chat_completion_create">chat_completion_create() (RPA.OpenAI.OpenAI method)</a>
@@ -473,16 +492,18 @@
 </li>
       <li><a href="libraries/sap/python.html#RPA.SAP.SAP.connect_to_existing_connection">connect_to_existing_connection() (RPA.SAP.SAP method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.connect_to_sema4_project">connect_to_sema4_project() (RPA.Sema4AI.Sema4AI method)</a>
+</li>
       <li><a href="libraries/sap/python.html#RPA.SAP.SAP.connect_to_session">connect_to_session() (RPA.SAP.SAP method)</a>
 </li>
       <li><a href="libraries/pdf/python.html#RPA.PDF.PDF.convert">convert() (RPA.PDF.PDF method)</a>
 </li>
       <li><a href="libraries/email_imapsmtp/python.html#RPA.Email.ImapSmtp.ImapSmtp.convert_eml_file_into_message">convert_eml_file_into_message() (RPA.Email.ImapSmtp.ImapSmtp method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="libraries/json/python.html#RPA.JSON.JSON.convert_json_to_string">convert_json_to_string() (RPA.JSON.JSON method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="libraries/smartsheet/python.html#RPA.Smartsheet.Smartsheet.convert_row_to_dict">convert_row_to_dict() (RPA.Smartsheet.Smartsheet method)</a>
 </li>
       <li><a href="libraries/smartsheet/python.html#RPA.Smartsheet.Smartsheet.convert_sheet_to_table">convert_sheet_to_table() (RPA.Smartsheet.Smartsheet method)</a>
@@ -496,6 +517,10 @@
       <li><a href="libraries/filesystem/python.html#RPA.FileSystem.FileSystem.copy_directory">copy_directory() (RPA.FileSystem.FileSystem method)</a>
 </li>
       <li><a href="libraries/filesystem/python.html#RPA.FileSystem.FileSystem.copy_file">copy_file() (RPA.FileSystem.FileSystem method)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.copy_file_from_workspace">copy_file_from_workspace() (RPA.Sema4AI.Sema4AI method)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.copy_file_to_workspace">copy_file_to_workspace() (RPA.Sema4AI.Sema4AI method)</a>
 </li>
       <li><a href="libraries/filesystem/python.html#RPA.FileSystem.FileSystem.copy_files">copy_files() (RPA.FileSystem.FileSystem method)</a>
 </li>
@@ -579,6 +604,18 @@
       </ul></li>
       <li><a href="libraries/calendar/python.html#RPA.Calendar.Calendar.create_time">create_time() (RPA.Calendar.Calendar method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.project.ProjectApi.create_work_item">create_work_item() (RPA.Sema4AI.project.ProjectApi method)</a>
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.create_work_item">(RPA.Sema4AI.Sema4AI method)</a>
+</li>
+      </ul></li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.project.ProjectApi.create_work_items">create_work_items() (RPA.Sema4AI.project.ProjectApi method)</a>
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.create_work_items">(RPA.Sema4AI.Sema4AI method)</a>
+</li>
+      </ul></li>
       <li><a href="libraries/excel_files/python.html#RPA.Excel.Files.Files.create_workbook">create_workbook() (RPA.Excel.Files.Files method)</a>
 </li>
       <li><a href="libraries/excel_files/python.html#RPA.Excel.Files.Files.create_worksheet">create_worksheet() (RPA.Excel.Files.Files method)</a>
@@ -616,7 +653,13 @@
       <li><a href="libraries/http/python.html#RPA.HTTP.HTTP.DEFAULT_RETRY_METHOD_LIST">DEFAULT_RETRY_METHOD_LIST (RPA.HTTP.HTTP attribute)</a>
 </li>
       <li><a href="libraries/ftp/python.html#RPA.FTP.FTP.delete">delete() (RPA.FTP.FTP method)</a>
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.remote.RemoteWorkspace.delete">(RPA.Sema4AI.remote.RemoteWorkspace method)</a>
 </li>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.workspace.Workspace.delete">(RPA.Sema4AI.workspace.Workspace method)</a>
+</li>
+      </ul></li>
       <li><a href="libraries/http/python.html#RPA.HTTP.HTTP.delete_all_sessions">delete_all_sessions() (RPA.HTTP.HTTP method)</a>
 </li>
       <li><a href="libraries/cloud_aws/python.html#RPA.Cloud.AWS.AWS.delete_bucket">delete_bucket() (RPA.Cloud.AWS.AWS method)</a>
@@ -663,6 +706,8 @@
 </li>
       <li><a href="libraries/robocorp_workitems/python.html#RPA.Robocorp.WorkItems.WorkItems.delete_work_item_variables">delete_work_item_variables() (RPA.Robocorp.WorkItems.WorkItems method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.delete_workspace_file">delete_workspace_file() (RPA.Sema4AI.Sema4AI method)</a>
+</li>
       <li><a href="libraries/cloud_aws/python.html#RPA.Cloud.AWS.AWS.describe_redshift_table">describe_redshift_table() (RPA.Cloud.AWS.AWS method)</a>
 </li>
       <li><a href="libraries/salesforce/python.html#RPA.Salesforce.Salesforce.describe_salesforce_object">describe_salesforce_object() (RPA.Salesforce.Salesforce method)</a>
@@ -683,10 +728,10 @@
 </li>
       <li><a href="libraries/cloud_google/python.html#RPA.Cloud.Google.Google.detect_tables">detect_tables() (RPA.Cloud.Google.Google method)</a>
 </li>
-      <li><a href="libraries/cloud_google/python.html#RPA.Cloud.Google.Google.detect_text">detect_text() (RPA.Cloud.Google.Google method)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="libraries/cloud_google/python.html#RPA.Cloud.Google.Google.detect_text">detect_text() (RPA.Cloud.Google.Google method)</a>
+</li>
       <li><a href="libraries/sap/python.html#RPA.SAP.SAP.disable_screenshots_on_error">disable_screenshots_on_error() (RPA.SAP.SAP method)</a>
 </li>
       <li><a href="libraries/database/python.html#RPA.Database.Database.disconnect_from_database">disconnect_from_database() (RPA.Database.Database method)</a>
@@ -811,10 +856,10 @@
 </li>
       <li><a href="libraries/email_exchange/python.html#RPA.Email.Exchange.Exchange">Exchange (class in RPA.Email.Exchange)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="libraries/salesforce/python.html#RPA.Salesforce.Salesforce.execute_apex">execute_apex() (RPA.Salesforce.Salesforce method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="libraries/hubspot/python.html#RPA.Hubspot.Hubspot.execute_batch">execute_batch() (RPA.Hubspot.Hubspot method)</a>
 </li>
       <li><a href="libraries/browser_selenium/python.html#RPA.Browser.Selenium.Selenium.execute_cdp">execute_cdp() (RPA.Browser.Selenium.Selenium method)</a>
@@ -827,6 +872,14 @@
 </li>
       <li><a href="libraries/database/python.html#RPA.Database.Database.execute_sql_script">execute_sql_script() (RPA.Database.Database method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.workspace.Workspace.existing_file">existing_file() (RPA.Sema4AI.workspace.Workspace method)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.remote.RemoteWorkspace.exists">exists() (RPA.Sema4AI.remote.RemoteWorkspace method)</a>
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.workspace.Workspace.exists">(RPA.Sema4AI.workspace.Workspace method)</a>
+</li>
+      </ul></li>
       <li><a href="libraries/excel_application/python.html#RPA.Excel.Application.Application.export_as_pdf">export_as_pdf() (RPA.Excel.Application.Application method)</a>
 </li>
       <li><a href="libraries/cloud_google/python.html#RPA.Cloud.Google.Google.export_drive_file">export_drive_file() (RPA.Cloud.Google.Google method)</a>
@@ -1131,8 +1184,6 @@
         <li><a href="libraries/windows/python.html#RPA.Windows.Windows.get_keyword_tags">(RPA.Windows.Windows method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="libraries/browser_selenium/python.html#RPA.Browser.Selenium.Selenium.get_keyword_types">get_keyword_types() (RPA.Browser.Selenium.Selenium method)</a>
 
       <ul>
@@ -1145,6 +1196,8 @@
 </li>
       <li><a href="libraries/javaaccessbridge/python.html#RPA.JavaAccessBridge.JavaAccessBridge.get_locator_tree">get_locator_tree() (RPA.JavaAccessBridge.JavaAccessBridge method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="libraries/desktop_operatingsystem/python.html#RPA.Desktop.OperatingSystem.OperatingSystem.get_machine_name">get_machine_name() (RPA.Desktop.OperatingSystem.OperatingSystem method)</a>
 </li>
       <li><a href="libraries/documentai_base64ai/python.html#RPA.DocumentAI.Base64AI.Base64AI.get_matching_signatures">get_matching_signatures() (RPA.DocumentAI.Base64AI.Base64AI method)</a>
@@ -1203,6 +1256,8 @@
 </li>
       <li><a href="libraries/salesforce/python.html#RPA.Salesforce.Salesforce.get_products_in_pricelist">get_products_in_pricelist() (RPA.Salesforce.Salesforce method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.get_project">get_project() (RPA.Sema4AI.Sema4AI method)</a>
+</li>
       <li><a href="libraries/excel_application/python.html#RPA.Excel.Application.Application.get_range">get_range() (RPA.Excel.Application.Application method)</a>
 </li>
       <li><a href="libraries/cloud_aws/python.html#RPA.Cloud.AWS.AWS.get_redshift_statement_results">get_redshift_statement_results() (RPA.Cloud.AWS.AWS method)</a>
@@ -1219,6 +1274,12 @@
 </li>
       <li><a href="libraries/database/python.html#RPA.Database.Database.get_rows">get_rows() (RPA.Database.Database method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.project.ProjectApi.get_run">get_run() (RPA.Sema4AI.project.ProjectApi method)</a>
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.get_run">(RPA.Sema4AI.Sema4AI method)</a>
+</li>
+      </ul></li>
       <li><a href="libraries/salesforce/python.html#RPA.Salesforce.Salesforce.get_salesforce_object_by_id">get_salesforce_object_by_id() (RPA.Salesforce.Salesforce method)</a>
 </li>
       <li><a href="libraries/salesforce/python.html#RPA.Salesforce.Salesforce.get_salesforce_object_metadata">get_salesforce_object_metadata() (RPA.Salesforce.Salesforce method)</a>
@@ -1265,6 +1326,12 @@
 </li>
       <li><a href="libraries/documentai_nanonets/python.html#RPA.DocumentAI.Nanonets.Nanonets.get_tables_from_prediction_result">get_tables_from_prediction_result() (RPA.DocumentAI.Nanonets.Nanonets method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.project.ProjectApi.get_task">get_task() (RPA.Sema4AI.project.ProjectApi method)</a>
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.get_task">(RPA.Sema4AI.Sema4AI method)</a>
+</li>
+      </ul></li>
       <li><a href="libraries/browser_selenium/python.html#RPA.Browser.Selenium.Selenium.get_testability_status">get_testability_status() (RPA.Browser.Selenium.Selenium method)</a>
 </li>
       <li><a href="libraries/pdf/python.html#RPA.PDF.PDF.get_text_from_pdf">get_text_from_pdf() (RPA.PDF.PDF method)</a>
@@ -1302,18 +1369,36 @@
       <li><a href="libraries/cloud_aws/python.html#RPA.Cloud.AWS.AWS.get_words">get_words() (RPA.Cloud.AWS.AWS method)</a>
 </li>
       <li><a href="libraries/robocorp_process/python.html#RPA.Robocorp.Process.Process.get_work_item">get_work_item() (RPA.Robocorp.Process.Process method)</a>
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.project.ProjectApi.get_work_item">(RPA.Sema4AI.project.ProjectApi method)</a>
 </li>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.get_work_item">(RPA.Sema4AI.Sema4AI method)</a>
+</li>
+      </ul></li>
       <li><a href="libraries/robocorp_workitems/python.html#RPA.Robocorp.WorkItems.WorkItems.get_work_item_file">get_work_item_file() (RPA.Robocorp.WorkItems.WorkItems method)</a>
 </li>
       <li><a href="libraries/robocorp_workitems/python.html#RPA.Robocorp.WorkItems.WorkItems.get_work_item_files">get_work_item_files() (RPA.Robocorp.WorkItems.WorkItems method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.get_work_item_outputs">get_work_item_outputs() (RPA.Sema4AI.Sema4AI method)</a>
+</li>
       <li><a href="libraries/robocorp_workitems/python.html#RPA.Robocorp.WorkItems.WorkItems.get_work_item_payload">get_work_item_payload() (RPA.Robocorp.WorkItems.WorkItems method)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.get_work_item_statuses">get_work_item_statuses() (RPA.Sema4AI.Sema4AI method)</a>
 </li>
       <li><a href="libraries/robocorp_workitems/python.html#RPA.Robocorp.WorkItems.WorkItems.get_work_item_variable">get_work_item_variable() (RPA.Robocorp.WorkItems.WorkItems method)</a>
 </li>
       <li><a href="libraries/robocorp_workitems/python.html#RPA.Robocorp.WorkItems.WorkItems.get_work_item_variables">get_work_item_variables() (RPA.Robocorp.WorkItems.WorkItems method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.project.ProjectApi.get_workflow">get_workflow() (RPA.Sema4AI.project.ProjectApi method)</a>
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.get_workflow">(RPA.Sema4AI.Sema4AI method)</a>
+</li>
+      </ul></li>
       <li><a href="libraries/excel_files/python.html#RPA.Excel.Files.Files.get_worksheet_value">get_worksheet_value() (RPA.Excel.Files.Files method)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.get_workspace_root">get_workspace_root() (RPA.Sema4AI.Sema4AI method)</a>
 </li>
       <li><a href="libraries/cloud_google/python.html#RPA.Cloud.Google.Google">Google (class in RPA.Cloud.Google)</a>
 </li>
@@ -1497,6 +1582,8 @@
 </li>
       <li><a href="libraries/json/python.html#RPA.JSON.JSON">JSON (class in RPA.JSON)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.client.ProjectApiClient.json">json() (RPA.Sema4AI.client.ProjectApiClient method)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -1542,6 +1629,10 @@
       <ul>
         <li><a href="libraries/ftp/python.html#RPA.FTP.FTP.list_files">(RPA.FTP.FTP method)</a>
 </li>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.remote.RemoteWorkspace.list_files">(RPA.Sema4AI.remote.RemoteWorkspace method)</a>
+</li>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.workspace.Workspace.list_files">(RPA.Sema4AI.workspace.Workspace method)</a>
+</li>
       </ul></li>
       <li><a href="libraries/filesystem/python.html#RPA.FileSystem.FileSystem.list_files_in_directory">list_files_in_directory() (RPA.FileSystem.FileSystem method)</a>
 </li>
@@ -1571,9 +1662,9 @@
 </li>
       <li><a href="libraries/robocorp_process/python.html#RPA.Robocorp.Process.Process.list_processes">list_processes() (RPA.Robocorp.Process.Process method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="libraries/cloud_google/python.html#RPA.Cloud.Google.Google.list_processors">list_processors() (RPA.Cloud.Google.Google method)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.list_projects">list_projects() (RPA.Sema4AI.Sema4AI method)</a>
 </li>
       <li><a href="libraries/cloud_aws/python.html#RPA.Cloud.AWS.AWS.list_redshift_databases">list_redshift_databases() (RPA.Cloud.AWS.AWS method)</a>
 </li>
@@ -1581,8 +1672,16 @@
 </li>
       <li><a href="libraries/cloud_aws/python.html#RPA.Cloud.AWS.AWS.list_redshift_tables">list_redshift_tables() (RPA.Cloud.AWS.AWS method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="libraries/robocorp_process/python.html#RPA.Robocorp.Process.Process.list_run_artifacts">list_run_artifacts() (RPA.Robocorp.Process.Process method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.project.ProjectApi.list_runs">list_runs() (RPA.Sema4AI.project.ProjectApi method)</a>
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.list_runs">(RPA.Sema4AI.Sema4AI method)</a>
+</li>
+      </ul></li>
       <li><a href="libraries/cloud_google/python.html#RPA.Cloud.Google.Google.list_shared_drive_files">list_shared_drive_files() (RPA.Cloud.Google.Google method)</a>
 </li>
       <li><a href="libraries/msgraph/python.html#RPA.MSGraph.MSGraph.list_sharepoint_site_drives">list_sharepoint_site_drives() (RPA.MSGraph.MSGraph method)</a>
@@ -1599,20 +1698,46 @@
 </li>
       <li><a href="libraries/excel_application/python.html#RPA.Excel.Application.Application.list_tables">list_tables() (RPA.Excel.Application.Application method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.project.ProjectApi.list_tasks">list_tasks() (RPA.Sema4AI.project.ProjectApi method)</a>
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.list_tasks">(RPA.Sema4AI.Sema4AI method)</a>
+</li>
+      </ul></li>
       <li><a href="libraries/email_exchange/python.html#RPA.Email.Exchange.Exchange.list_unread_messages">list_unread_messages() (RPA.Email.Exchange.Exchange method)</a>
 </li>
       <li><a href="libraries/robocorp_workitems/python.html#RPA.Robocorp.WorkItems.WorkItems.list_work_item_files">list_work_item_files() (RPA.Robocorp.WorkItems.WorkItems method)</a>
 </li>
       <li><a href="libraries/robocorp_workitems/python.html#RPA.Robocorp.WorkItems.WorkItems.list_work_item_variables">list_work_item_variables() (RPA.Robocorp.WorkItems.WorkItems method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.project.ProjectApi.list_work_items">list_work_items() (RPA.Sema4AI.project.ProjectApi method)</a>
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.list_work_items">(RPA.Sema4AI.Sema4AI method)</a>
+</li>
+      </ul></li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.project.ProjectApi.list_workflows">list_workflows() (RPA.Sema4AI.project.ProjectApi method)</a>
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.list_workflows">(RPA.Sema4AI.Sema4AI method)</a>
+</li>
+      </ul></li>
       <li><a href="libraries/excel_files/python.html#RPA.Excel.Files.Files.list_worksheets">list_worksheets() (RPA.Excel.Files.Files method)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.list_workspace_files">list_workspace_files() (RPA.Sema4AI.Sema4AI method)</a>
 </li>
       <li><a href="libraries/cloud_google/python.html#RPA.Cloud.Google.Google.load_document_response">load_document_response() (RPA.Cloud.Google.Google method)</a>
 </li>
       <li><a href="libraries/json/python.html#RPA.JSON.JSON.load_json_from_file">load_json_from_file() (RPA.JSON.JSON method)</a>
 </li>
       <li><a href="libraries/browser_selenium/python.html#RPA.Browser.Selenium.Selenium.location">location (RPA.Browser.Selenium.Selenium property)</a>
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.remote.RemoteWorkspace.location">(RPA.Sema4AI.remote.RemoteWorkspace property)</a>
 </li>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.workspace.Workspace.location">(RPA.Sema4AI.workspace.Workspace property)</a>
+</li>
+      </ul></li>
       <li><a href="libraries/filesystem/python.html#RPA.FileSystem.FileSystem.log_directory_tree">log_directory_tree() (RPA.FileSystem.FileSystem method)</a>
 </li>
       <li><a href="libraries/cloud_aws/python.html#RPA.Cloud.AWS.AWS.logger">logger (RPA.Cloud.AWS.AWS attribute)</a>
@@ -1655,17 +1780,27 @@
       <ul>
         <li><a href="libraries/decision/python.html#module-RPA.Decision.backends">RPA.Decision.backends</a>
 </li>
+        <li><a href="libraries/sema4ai/python.html#module-RPA.Sema4AI.errors">RPA.Sema4AI.errors</a>
+</li>
       </ul></li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.workspace.Workspace.move">move() (RPA.Sema4AI.workspace.Workspace method)</a>
+</li>
       <li><a href="libraries/filesystem/python.html#RPA.FileSystem.FileSystem.move_directory">move_directory() (RPA.FileSystem.FileSystem method)</a>
 </li>
       <li><a href="libraries/cloud_google/python.html#RPA.Cloud.Google.Google.move_drive_file">move_drive_file() (RPA.Cloud.Google.Google method)</a>
 </li>
       <li><a href="libraries/outlook_application/python.html#RPA.Outlook.Application.Application.move_emails">move_emails() (RPA.Outlook.Application.Application method)</a>
 </li>
+      <li><a href="libraries/filesystem/python.html#RPA.FileSystem.FileSystem.move_file">move_file() (RPA.FileSystem.FileSystem method)</a>
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.remote.RemoteWorkspace.move_file">(RPA.Sema4AI.remote.RemoteWorkspace method)</a>
+</li>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.workspace.Workspace.move_file">(RPA.Sema4AI.workspace.Workspace method)</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="libraries/filesystem/python.html#RPA.FileSystem.FileSystem.move_file">move_file() (RPA.FileSystem.FileSystem method)</a>
-</li>
       <li><a href="libraries/filesystem/python.html#RPA.FileSystem.FileSystem.move_files">move_files() (RPA.FileSystem.FileSystem method)</a>
 </li>
       <li><a href="libraries/word_application/python.html#RPA.Word.Application.Application.move_horizontally">move_horizontally() (RPA.Word.Application.Application method)</a>
@@ -1692,6 +1827,8 @@
 </li>
       <li><a href="libraries/word_application/python.html#RPA.Word.Application.Application.move_vertically">move_vertically() (RPA.Word.Application.Application method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.move_workspace_file">move_workspace_file() (RPA.Sema4AI.Sema4AI method)</a>
+</li>
       <li><a href="libraries/msgraph/python.html#RPA.MSGraph.MSGraph">MSGraph (class in RPA.MSGraph)</a>
 </li>
       <li><a href="libraries/robotloglistener/python.html#RPA.RobotLogListener.RobotLogListener.mute_run_on_failure">mute_run_on_failure() (RPA.RobotLogListener.RobotLogListener method)</a>
@@ -1716,9 +1853,11 @@
 </li>
       <li><a href="libraries/browser_selenium/python.html#RPA.Browser.Selenium.Selenium.normalize_options">normalize_options() (RPA.Browser.Selenium.Selenium method)</a>
 </li>
+      <li><a href="libraries/filesystem/python.html#RPA.FileSystem.FileSystem.normalize_path">normalize_path() (RPA.FileSystem.FileSystem method)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="libraries/filesystem/python.html#RPA.FileSystem.FileSystem.normalize_path">normalize_path() (RPA.FileSystem.FileSystem method)</a>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.errors.NotFoundError">NotFoundError</a>
 </li>
       <li><a href="libraries/notifier/python.html#RPA.Notifier.Notifier">Notifier (class in RPA.Notifier)</a>
 </li>
@@ -1733,6 +1872,8 @@
       <li><a href="libraries/notifier/python.html#RPA.Notifier.Notifier.notify_telegram">notify_telegram() (RPA.Notifier.Notifier method)</a>
 </li>
       <li><a href="libraries/notifier/python.html#RPA.Notifier.Notifier.notify_twilio">notify_twilio() (RPA.Notifier.Notifier method)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.errors.NotOnPlatformError">NotOnPlatformError</a>
 </li>
   </ul></td>
 </tr></table>
@@ -1792,9 +1933,13 @@
 <h2 id="P">P</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.client.ProjectApiClient.pages">pages() (RPA.Sema4AI.client.ProjectApiClient method)</a>
+</li>
       <li><a href="libraries/pdf/python.html#RPA.PDF.PDF.pages_count">pages_count (RPA.PDF.PDF property)</a>
 </li>
       <li><a href="libraries/cloud_google/python.html#RPA.Cloud.Google.Google.parse_parts">parse_parts() (RPA.Cloud.Google.Google method)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.workspace.Workspace.parts">parts() (RPA.Sema4AI.workspace.Workspace method)</a>
 </li>
       <li><a href="libraries/desktop_clipboard/python.html#RPA.Desktop.Clipboard.Clipboard.paste_from_clipboard">paste_from_clipboard() (RPA.Desktop.Clipboard.Clipboard method)</a>
 
@@ -1812,6 +1957,8 @@
 </li>
       <li><a href="libraries/hubspot/python.html#RPA.Hubspot.Hubspot.pipelines">pipelines (RPA.Hubspot.Hubspot property)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.project.ProjectApi.poll_work_items">poll_work_items() (RPA.Sema4AI.project.ProjectApi method)</a>
+</li>
       <li><a href="libraries/tables/python.html#RPA.Tables.Tables.pop_table_column">pop_table_column() (RPA.Tables.Tables method)</a>
 </li>
       <li><a href="libraries/tables/python.html#RPA.Tables.Tables.pop_table_row">pop_table_row() (RPA.Tables.Tables method)</a>
@@ -1824,10 +1971,10 @@
 </li>
       <li><a href="libraries/documentai_nanonets/python.html#RPA.DocumentAI.Nanonets.Nanonets.predict_file">predict_file() (RPA.DocumentAI.Nanonets.Nanonets method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="libraries/sap/python.html#RPA.SAP.SAP.press_f1">press_f1() (RPA.SAP.SAP method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="libraries/sap/python.html#RPA.SAP.SAP.press_f4">press_f4() (RPA.SAP.SAP method)</a>
 </li>
       <li><a href="libraries/javaaccessbridge/python.html#RPA.JavaAccessBridge.JavaAccessBridge.press_keys">press_keys() (RPA.JavaAccessBridge.JavaAccessBridge method)</a>
@@ -1847,6 +1994,16 @@
       <li><a href="libraries/desktop_operatingsystem/python.html#RPA.Desktop.OperatingSystem.OperatingSystem.process_exists">process_exists() (RPA.Desktop.OperatingSystem.OperatingSystem method)</a>
 </li>
       <li><a href="libraries/desktop_operatingsystem/python.html#RPA.Desktop.OperatingSystem.OperatingSystem.process_id_exists">process_id_exists() (RPA.Desktop.OperatingSystem.OperatingSystem method)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.remote.RemoteWorkspace.project_id">project_id (RPA.Sema4AI.remote.RemoteWorkspace property)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.client.ProjectApiClient.project_url">project_url (RPA.Sema4AI.client.ProjectApiClient property)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.project.ProjectApi">ProjectApi (class in RPA.Sema4AI.project)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.client.ProjectApiClient">ProjectApiClient (class in RPA.Sema4AI.client)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.errors.ProjectNotFoundError">ProjectNotFoundError</a>
 </li>
       <li><a href="libraries/http/python.html#RPA.HTTP.HTTP.put_on_session">put_on_session() (RPA.HTTP.HTTP method)</a>
 </li>
@@ -1890,6 +2047,12 @@
 </li>
       <li><a href="libraries/filesystem/python.html#RPA.FileSystem.FileSystem.read_binary_file">read_binary_file() (RPA.FileSystem.FileSystem method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.remote.RemoteWorkspace.read_bytes">read_bytes() (RPA.Sema4AI.remote.RemoteWorkspace method)</a>
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.workspace.Workspace.read_bytes">(RPA.Sema4AI.workspace.Workspace method)</a>
+</li>
+      </ul></li>
       <li><a href="libraries/salesforce/python.html#RPA.Salesforce.Salesforce.read_dictionary_from_file">read_dictionary_from_file() (RPA.Salesforce.Salesforce method)</a>
 </li>
       <li><a href="libraries/filesystem/python.html#RPA.FileSystem.FileSystem.read_file">read_file() (RPA.FileSystem.FileSystem method)</a>
@@ -1903,6 +2066,10 @@
       <li><a href="libraries/excel_files/python.html#RPA.Excel.Files.Files.read_worksheet">read_worksheet() (RPA.Excel.Files.Files method)</a>
 </li>
       <li><a href="libraries/excel_files/python.html#RPA.Excel.Files.Files.read_worksheet_as_table">read_worksheet_as_table() (RPA.Excel.Files.Files method)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.read_workspace_binary_file">read_workspace_binary_file() (RPA.Sema4AI.Sema4AI method)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.read_workspace_file">read_workspace_file() (RPA.Sema4AI.Sema4AI method)</a>
 </li>
       <li><a href="libraries/cloud_aws/python.html#RPA.Cloud.AWS.AWS.receive_message">receive_message() (RPA.Cloud.AWS.AWS method)</a>
 </li>
@@ -1930,7 +2097,11 @@
 </li>
       <li><a href="libraries/robotloglistener/python.html#RPA.RobotLogListener.RobotLogListener.register_protected_keywords">register_protected_keywords() (RPA.RobotLogListener.RobotLogListener method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.workspace.Workspace.relative">relative() (RPA.Sema4AI.workspace.Workspace method)</a>
+</li>
       <li><a href="libraries/robocorp_workitems/python.html#RPA.Robocorp.WorkItems.WorkItems.release_input_work_item">release_input_work_item() (RPA.Robocorp.WorkItems.WorkItems method)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.remote.RemoteWorkspace">RemoteWorkspace (class in RPA.Sema4AI.remote)</a>
 </li>
       <li><a href="libraries/cloud_google/python.html#RPA.Cloud.Google.Google.remove_all_drive_shares">remove_all_drive_shares() (RPA.Cloud.Google.Google method)</a>
 </li>
@@ -1974,17 +2145,29 @@
 </li>
       <li><a href="libraries/decision/python.html#RPA.Decision.backends.ReplayBackend">ReplayBackend (class in RPA.Decision.backends)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.client.ProjectApiClient.request">request() (RPA.Sema4AI.client.ProjectApiClient method)</a>
+</li>
       <li><a href="libraries/http/python.html#RPA.HTTP.HTTP.request_should_be_successful">request_should_be_successful() (RPA.HTTP.HTTP method)</a>
 </li>
       <li><a href="libraries/decision/python.html#RPA.Decision.Decision.require_confidence">require_confidence() (RPA.Decision.Decision method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.project.ProjectApi.rerun_work_item">rerun_work_item() (RPA.Sema4AI.project.ProjectApi method)</a>
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.rerun_work_item">(RPA.Sema4AI.Sema4AI method)</a>
+</li>
+      </ul></li>
       <li><a href="libraries/calendar/python.html#RPA.Calendar.Calendar.reset_business_days">reset_business_days() (RPA.Calendar.Calendar method)</a>
 </li>
       <li><a href="libraries/calendar/python.html#RPA.Calendar.Calendar.reset_custom_holidays">reset_custom_holidays() (RPA.Calendar.Calendar method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.workspace.Workspace.resolve">resolve() (RPA.Sema4AI.workspace.Workspace method)</a>
+</li>
       <li><a href="libraries/pdf/python.html#RPA.PDF.PDF.resolve_input">resolve_input() (RPA.PDF.PDF static method)</a>
 </li>
       <li><a href="libraries/pdf/python.html#RPA.PDF.PDF.resolve_output">resolve_output() (RPA.PDF.PDF static method)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.project.ProjectApi.resolve_workflow_id">resolve_workflow_id() (RPA.Sema4AI.project.ProjectApi method)</a>
 </li>
       <li><a href="libraries/documentai/python.html#RPA.DocumentAI.DocumentAI.DocumentAI.result">result (RPA.DocumentAI.DocumentAI.DocumentAI property)</a>
 </li>
@@ -2093,6 +2276,8 @@
 </li>
         <li><a href="libraries/salesforce/python.html#RPA.Salesforce.Salesforce.ROBOT_LIBRARY_DOC_FORMAT">(RPA.Salesforce.Salesforce attribute)</a>
 </li>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.ROBOT_LIBRARY_DOC_FORMAT">(RPA.Sema4AI.Sema4AI attribute)</a>
+</li>
         <li><a href="libraries/slack/python.html#RPA.Slack.Slack.ROBOT_LIBRARY_DOC_FORMAT">(RPA.Slack.Slack attribute)</a>
 </li>
         <li><a href="libraries/smartsheet/python.html#RPA.Smartsheet.Smartsheet.ROBOT_LIBRARY_DOC_FORMAT">(RPA.Smartsheet.Smartsheet attribute)</a>
@@ -2187,6 +2372,8 @@
 </li>
         <li><a href="libraries/sap/python.html#RPA.SAP.SAP.ROBOT_LIBRARY_SCOPE">(RPA.SAP.SAP attribute)</a>
 </li>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.ROBOT_LIBRARY_SCOPE">(RPA.Sema4AI.Sema4AI attribute)</a>
+</li>
         <li><a href="libraries/slack/python.html#RPA.Slack.Slack.ROBOT_LIBRARY_SCOPE">(RPA.Slack.Slack attribute)</a>
 </li>
         <li><a href="libraries/smartsheet/python.html#RPA.Smartsheet.Smartsheet.ROBOT_LIBRARY_SCOPE">(RPA.Smartsheet.Smartsheet attribute)</a>
@@ -2225,6 +2412,13 @@
         <li><a href="libraries/decision/python.html#module-RPA.Decision.backends">module</a>
 </li>
       </ul></li>
+      <li>
+    RPA.Sema4AI.errors
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#module-RPA.Sema4AI.errors">module</a>
+</li>
+      </ul></li>
       <li><a href="libraries/browser_selenium/python.html#RPA.Browser.Selenium.Selenium.run_keyword">run_keyword() (RPA.Browser.Selenium.Selenium method)</a>
 
       <ul>
@@ -2240,6 +2434,8 @@
       <li><a href="libraries/cloud_google/python.html#RPA.Cloud.Google.Google.run_script">run_script() (RPA.Cloud.Google.Google method)</a>
 </li>
       <li><a href="libraries/sap/python.html#RPA.SAP.SAP.run_transaction">run_transaction() (RPA.SAP.SAP method)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.running_on_sema4_platform">running_on_sema4_platform() (RPA.Sema4AI.Sema4AI method)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -2353,6 +2549,10 @@
 </li>
       <li><a href="libraries/browser_selenium/python.html#RPA.Browser.Selenium.Selenium">Selenium (class in RPA.Browser.Selenium)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI">Sema4AI (class in RPA.Sema4AI)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.errors.Sema4AIError">Sema4AIError</a>
+</li>
       <li><a href="libraries/ftp/python.html#RPA.FTP.FTP.send_command">send_command() (RPA.FTP.FTP method)</a>
 </li>
       <li><a href="libraries/outlook_application/python.html#RPA.Outlook.Application.Application.send_email">send_email() (RPA.Outlook.Application.Application method)</a>
@@ -2407,10 +2607,10 @@
 </li>
       <li><a href="libraries/robocorp_process/python.html#RPA.Robocorp.Process.Process.set_apikey">set_apikey() (RPA.Robocorp.Process.Process method)</a>
 </li>
-      <li><a href="libraries/ftp/python.html#RPA.FTP.FTP.set_ascii_mode">set_ascii_mode() (RPA.FTP.FTP method)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="libraries/ftp/python.html#RPA.FTP.FTP.set_ascii_mode">set_ascii_mode() (RPA.FTP.FTP method)</a>
+</li>
       <li><a href="libraries/hubspot/python.html#RPA.Hubspot.Hubspot.set_association">set_association() (RPA.Hubspot.Hubspot method)</a>
 </li>
       <li><a href="libraries/cloud_google/python.html#RPA.Cloud.Google.Google.set_audio_type">set_audio_type() (RPA.Cloud.Google.Google method)</a>
@@ -2593,6 +2793,8 @@
 </li>
       <li><a href="libraries/sap/python.html#RPA.SAP.SAP.take_screenshot">take_screenshot() (RPA.SAP.SAP method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.workspace.Workspace.target_for_write">target_for_write() (RPA.Sema4AI.workspace.Workspace method)</a>
+</li>
       <li><a href="libraries/pdf/python.html#RPA.PDF.PDF.template_html_to_pdf">template_html_to_pdf() (RPA.PDF.PDF method)</a>
 </li>
       <li><a href="libraries/twitter/python.html#RPA.Twitter.Twitter.text_search_tweets">text_search_tweets() (RPA.Twitter.Twitter method)</a>
@@ -2733,6 +2935,10 @@
       </ul></li>
       <li><a href="libraries/browser_selenium/python.html#RPA.Browser.Selenium.Selenium.wait_for_network_request">wait_for_network_request() (RPA.Browser.Selenium.Selenium method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.wait_for_work_item">wait_for_work_item() (RPA.Sema4AI.Sema4AI method)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.wait_for_work_items">wait_for_work_items() (RPA.Sema4AI.Sema4AI method)</a>
+</li>
       <li><a href="libraries/filesystem/python.html#RPA.FileSystem.FileSystem.wait_until_created">wait_until_created() (RPA.FileSystem.FileSystem method)</a>
 </li>
       <li><a href="libraries/javaaccessbridge/python.html#RPA.JavaAccessBridge.JavaAccessBridge.wait_until_element_exists">wait_until_element_exists() (RPA.JavaAccessBridge.JavaAccessBridge method)</a>
@@ -2743,20 +2949,44 @@
 </li>
       <li><a href="libraries/javaaccessbridge/python.html#RPA.JavaAccessBridge.JavaAccessBridge.wait_until_element_text_equals">wait_until_element_text_equals() (RPA.JavaAccessBridge.JavaAccessBridge method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="libraries/filesystem/python.html#RPA.FileSystem.FileSystem.wait_until_modified">wait_until_modified() (RPA.FileSystem.FileSystem method)</a>
 </li>
       <li><a href="libraries/filesystem/python.html#RPA.FileSystem.FileSystem.wait_until_removed">wait_until_removed() (RPA.FileSystem.FileSystem method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.errors.WaitTimeoutError">WaitTimeoutError</a>
+</li>
       <li><a href="libraries/windows/python.html#RPA.Windows.Windows">Windows (class in RPA.Windows)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.project.ProjectApi.work_item_outputs">work_item_outputs() (RPA.Sema4AI.project.ProjectApi method)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="libraries/robocorp_workitems/python.html#RPA.Robocorp.WorkItems.WorkItems">WorkItems (class in RPA.Robocorp.WorkItems)</a>
 </li>
       <li><a href="libraries/excel_files/python.html#RPA.Excel.Files.Files.worksheet_exists">worksheet_exists() (RPA.Excel.Files.Files method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.workspace.Workspace">Workspace (class in RPA.Sema4AI.workspace)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.workspace">workspace (RPA.Sema4AI.Sema4AI property)</a>
+</li>
       <li><a href="libraries/robocorp_process/python.html#RPA.Robocorp.Process.Process.workspace_api">workspace_api() (RPA.Robocorp.Process.Process method)</a>
 </li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.workspace_file_exists">workspace_file_exists() (RPA.Sema4AI.Sema4AI method)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.errors.WorkspaceFileExistsError">WorkspaceFileExistsError</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.errors.WorkspaceFileNotFoundError">WorkspaceFileNotFoundError</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.errors.WorkspacePathError">WorkspacePathError</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.workspace.Workspace.write">write() (RPA.Sema4AI.workspace.Workspace method)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.remote.RemoteWorkspace.write_bytes">write_bytes() (RPA.Sema4AI.remote.RemoteWorkspace method)</a>
+
+      <ul>
+        <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.workspace.Workspace.write_bytes">(RPA.Sema4AI.workspace.Workspace method)</a>
+</li>
+      </ul></li>
       <li><a href="libraries/excel_application/python.html#RPA.Excel.Application.Application.write_data_to_range">write_data_to_range() (RPA.Excel.Application.Application method)</a>
 </li>
       <li><a href="libraries/tables/python.html#RPA.Tables.Tables.write_table_to_csv">write_table_to_csv() (RPA.Tables.Tables method)</a>
@@ -2764,6 +2994,8 @@
       <li><a href="libraries/word_application/python.html#RPA.Word.Application.Application.write_text">write_text() (RPA.Word.Application.Application method)</a>
 </li>
       <li><a href="libraries/excel_application/python.html#RPA.Excel.Application.Application.write_to_cells">write_to_cells() (RPA.Excel.Application.Application method)</a>
+</li>
+      <li><a href="libraries/sema4ai/python.html#RPA.Sema4AI.Sema4AI.write_workspace_file">write_workspace_file() (RPA.Sema4AI.Sema4AI method)</a>
 </li>
   </ul></td>
 </tr></table>
