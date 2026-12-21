@@ -531,6 +531,27 @@ def test_header_only_csv_round_trip(library, tmp_path, columns):
     assert destination.read_text(encoding="utf-8") == ",".join(expected) + "\n"
 
 
+def test_header_only_csv_repeated_column_name(library, tmp_path):
+    """A repeated header name gives the same columns with and without rows."""
+    source = tmp_path / "header.csv"
+    source.write_text("a,a,b\n", encoding="utf-8")
+    empty = library.read_table_from_csv(source, header=True, dialect="excel")
+
+    source.write_text("a,a,b\n1,2,3\n", encoding="utf-8")
+    filled = library.read_table_from_csv(source, header=True, dialect="excel")
+
+    assert len(empty) == 0
+    assert empty.columns == filled.columns == ["a", "b"]
+
+
+def test_empty_csv_with_header_has_no_columns(library, tmp_path):
+    source = tmp_path / "empty.csv"
+    source.write_text("", encoding="utf-8")
+    table = library.read_table_from_csv(source, header=True, dialect="excel")
+    assert len(table) == 0
+    assert table.columns == []
+
+
 def test_keyword_read_table_from_csv_no_header(library):
     table = library.read_table_from_csv(RESOURCES / "easy.csv", header=False)
     assert len(table) == 4

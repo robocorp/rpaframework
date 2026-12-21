@@ -1925,7 +1925,8 @@ class Tables:
                 )
                 rows = list(reader)
                 if not rows and columns is None:
-                    columns = reader.fieldnames
+                    # A repeated name is one column, as it is when there are rows.
+                    columns = list(dict.fromkeys(reader.fieldnames or []))
             else:
                 rows = list(csv.reader(fd, dialect=dialect_name))
 
