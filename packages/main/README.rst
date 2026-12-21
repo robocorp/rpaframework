@@ -209,7 +209,7 @@ The ``x`` in the **PACKAGE** column means that library **is** included in the **
 +----------------------------+-------------------------------------------------------+------------------------+
 | `SAP`_                     | Control SAP GUI desktop client                        | x                      |
 +----------------------------+-------------------------------------------------------+------------------------+
-| `Sema4AI`_                 | Sema4.ai cloud project files, workflows and work items | sema4ai                |
+| `Sema4AI`_                 | Sema4.ai project files, workflows and work items      | sema4ai                |
 +----------------------------+-------------------------------------------------------+------------------------+
 | `Slack`_                   | Send messages and interact with Slack workspaces      | x                      |
 +----------------------------+-------------------------------------------------------+------------------------+
