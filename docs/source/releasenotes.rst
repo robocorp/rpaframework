@@ -12,6 +12,15 @@ Latest versions
 `Upcoming release <https://github.com/robocorp/rpaframework/projects/3#column-16713994>`_
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+- No changes planned yet for the next release.
+
+
+`Released <https://pypi.org/project/rpaframework/#history>`_
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+21 Dec 2026
+-----------
+
 - ``rpaframework-sema4ai`` **3.0.0**: a new ``RPA.Sema4AI`` library for the `Sema4.ai
   <https://sema4.ai>`_ cloud platform, replacing the library that was retired with 2.1.0;
   only the package and library names are shared. It adds workspace file keywords (``List Workspace Files``, ``Read Workspace File``,
@@ -32,11 +41,17 @@ Latest versions
   platform-managed content under ``.blockparty`` is read-only by default.
   The package has no runtime dependencies. **Breaking** for users of 2.x: none of the old
   keywords exist; pin ``rpaframework-sema4ai==2.1.0`` to keep them.
-- ``rpaframework``: ``RPA.SAP`` keywords ``Generic Input Password`` and ``Generic Input
+- ``rpaframework`` **34.1.1**: ``RPA.SAP`` keywords ``Generic Input Password`` and ``Generic Input
   Text`` write their log lines themselves, so the code that types the value into the SAP
   field no longer contains a logging call. The password was not logged before either;
   this removes the data flow that code scanning reported as clear-text logging of a
   password (CodeQL ``py/clear-text-logging-sensitive-data``).
+- ``rpaframework``: ``RPA.Tables`` keyword ``Read Table From CSV`` keeps the column names of
+  a CSV file that has a header and no data rows; until now the table came back without
+  columns, so writing it out again lost the header (:issue:`1389`, :pr:`1390`). A column
+  name that is repeated in the header is one column, as it is when the file has rows.
+- Documentation: the ``RPA.Browser.Playwright`` page shows how to connect to a Chromium
+  browser that is already running and inspect one of its tabs (:pr:`1387`).
 - Security updates in the lock files. Neither package is a runtime dependency of a released
   wheel, so no package needs a new release for them:
 
@@ -49,8 +64,6 @@ Latest versions
     local user can write to (CVE-2026-144333 to CVE-2026-144405). Comes in through
     ``huggingface-hub`` and ``torch`` with the ``laya`` extra.
 
-`Released <https://pypi.org/project/rpaframework/#history>`_
-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 20 Nov 2026
 -----------
