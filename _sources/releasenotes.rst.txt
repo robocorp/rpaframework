@@ -12,7 +12,22 @@ Latest versions
 `Upcoming release <https://github.com/robocorp/rpaframework/projects/3#column-16713994>`_
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-No changes planned yet for the next release.
+- ``rpaframework``: ``RPA.SAP`` keywords ``Generic Input Password`` and ``Generic Input
+  Text`` write their log lines themselves, so the code that types the value into the SAP
+  field no longer contains a logging call. The password was not logged before either;
+  this removes the data flow that code scanning reported as clear-text logging of a
+  password (CodeQL ``py/clear-text-logging-sensitive-data``).
+- Security updates in the lock files. Neither package is a runtime dependency of a released
+  wheel, so no package needs a new release for them:
+
+  - ``semver`` 3.2.2 in every package's ``uv.lock`` — HIGH, super-quadratic regular
+    expression denial of service on crafted version strings (CVE-2026-140095,
+    GHSA-3qgw-g8j9-rcg4). Used only by the development tooling (``rpaframework-devutils``,
+    which now requires ``semver>=3.1.3``).
+  - ``filelock`` 4.6.2 in the ``rpaframework-decision`` lock — 5 MEDIUM and 25 LOW
+    advisories fixed in 4.2.12 and 4.3.0, about lock files in directories that another
+    local user can write to (CVE-2026-144333 to CVE-2026-144405). Comes in through
+    ``huggingface-hub`` and ``torch`` with the ``laya`` extra.
 
 `Released <https://pypi.org/project/rpaframework/#history>`_
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
