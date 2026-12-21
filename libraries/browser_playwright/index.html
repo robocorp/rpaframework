@@ -181,6 +181,34 @@ this means that some extra steps are required to install it for use in a project
 <p>See <a class="reference external" href="https://github.com/MarketSquare/robotframework-browser#installation-instructions">upstream installation instructions</a></p>
 </section>
 </section>
+<section id="connect-to-an-existing-chromium-browser">
+<h2>Connect to an existing Chromium browser<a class="headerlink" href="#connect-to-an-existing-chromium-browser" title="Link to this heading"></a></h2>
+<p>To connect to a remote browser without installing browsers on the machine
+running the task, initialize the Browser library with
+<code class="docutils literal notranslate"><span class="pre">rfbrowser</span> <span class="pre">init</span> <span class="pre">--skip-browsers</span></code>. This still installs the Node dependencies.</p>
+<p>Set <code class="docutils literal notranslate"><span class="pre">CDP_URL</span></code> to the browser-level WebSocket URL of a running Chromium
+browser. Use the full URL from your provider, including its path and any query
+parameters. The <a class="reference external" href="https://cloudbrowser.tv/docs/connections">Cloudbrowser connection guide</a>
+shows one way to get an authenticated endpoint. Treat that URL as a credential
+and keep it out of source control and shared logs.</p>
+<p>The task below attaches to a browser with an open tab titled <em>Example Domain</em>.
+It selects the first existing tab and checks its title without navigating.</p>
+<div class="highlight-robotframework notranslate"><div class="highlight"><pre><span></span><span class="gh">*** Settings ***</span>
+<span class="kn">Library</span><span class="p">    </span><span class="nn">RPA.Browser.Playwright</span><span class="p">    </span><span class="s">auto_closing_level=MANUAL</span>
+
+<span class="gh">*** Tasks ***</span>
+<span class="gu">Inspect an existing tab</span>
+<span class="p">    ${</span><span class="nv">browser</span><span class="p">}=    </span><span class="nf">Connect To Browser</span><span class="p">    %{</span><span class="nv">CDP_URL</span><span class="p">}    </span><span class="s">use_cdp=</span><span class="p">${</span><span class="nv">TRUE</span><span class="p">}</span>
+<span class="p">    ${</span><span class="nv">pages</span><span class="p">}=    </span><span class="nf">Get Page Ids</span><span class="p">    </span><span class="s">browser=</span><span class="p">${</span><span class="nv">browser</span><span class="p">}</span>
+<span class="p">    </span><span class="nf">Should Not Be Empty</span><span class="p">    ${</span><span class="nv">pages</span><span class="p">}</span>
+<span class="p">    </span><span class="nf">Switch Page</span><span class="p">    ${</span><span class="nv">pages</span><span class="p">}[</span><span class="nv">0</span><span class="p">]</span>
+<span class="p">    </span><span class="nf">Get Title</span><span class="p">    </span><span class="s">==</span><span class="p">    </span><span class="s">Example Domain</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">auto_closing_level=MANUAL</span></code> disables automatic page and context cleanup.
+The task can finish while the tabs remain available to another client. Use
+your browser provider’s controls to stop the browser when you are finished.</p>
+</section>
 <section id="keywords">
 <h2>Keywords<a class="headerlink" href="#keywords" title="Link to this heading"></a></h2>
 <p>🔗 Direct link to <a class="reference external" href="../../libdoc/RPA_Browser_Playwright.html">keyword documentation</a>.</p>

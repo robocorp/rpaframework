@@ -46,6 +46,39 @@ See `upstream installation instructions`_
 
 .. _upstream installation instructions: https://github.com/MarketSquare/robotframework-browser#installation-instructions
 
+Connect to an existing Chromium browser
+=======================================
+
+To connect to a remote browser without installing browsers on the machine
+running the task, initialize the Browser library with
+``rfbrowser init --skip-browsers``. This still installs the Node dependencies.
+
+Set ``CDP_URL`` to the browser-level WebSocket URL of a running Chromium
+browser. Use the full URL from your provider, including its path and any query
+parameters. The `Cloudbrowser connection guide <https://cloudbrowser.tv/docs/connections>`_
+shows one way to get an authenticated endpoint. Treat that URL as a credential
+and keep it out of source control and shared logs.
+
+The task below attaches to a browser with an open tab titled *Example Domain*.
+It selects the first existing tab and checks its title without navigating.
+
+.. code-block:: robotframework
+
+    *** Settings ***
+    Library    RPA.Browser.Playwright    auto_closing_level=MANUAL
+
+    *** Tasks ***
+    Inspect an existing tab
+        ${browser}=    Connect To Browser    %{CDP_URL}    use_cdp=${TRUE}
+        ${pages}=    Get Page Ids    browser=${browser}
+        Should Not Be Empty    ${pages}
+        Switch Page    ${pages}[0]
+        Get Title    ==    Example Domain
+
+``auto_closing_level=MANUAL`` disables automatic page and context cleanup.
+The task can finish while the tabs remain available to another client. Use
+your browser provider's controls to stop the browser when you are finished.
+
 Keywords
 ========
 
