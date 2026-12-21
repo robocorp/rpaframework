@@ -102,7 +102,8 @@ class SAP(SapGuiLibrary):
         :param element_id: locator for the element
         :param password: password to be inputted
         """
-        self._generic_input(element_id, password, False)
+        self._generic_input(element_id, password)
+        self.logger.info("Typing password into text field '%s'.", element_id)
 
     def generic_input_text(self, element_id, text):
         """Inserts the given text into the text field identified by locator.
@@ -115,6 +116,7 @@ class SAP(SapGuiLibrary):
         :param text: text to be inputted
         """
         self._generic_input(element_id, text)
+        self.logger.info("Typing text '%s' into text field '%s'.", text, element_id)
 
     def get_element_type_of_object(self, element):
         """Returns the Sap element type for the given element.
@@ -129,18 +131,14 @@ class SAP(SapGuiLibrary):
             message = "Element does not have 'type' attribute: '%s'" % type(element)
             raise ValueError(message) from ex
 
-    def _generic_input(self, element_id, text, log_text=True):
+    def _generic_input(self, element_id, text):
+        # Logging is left to the callers, so that a password never reaches
+        # a logging call.
         element = self.session.findById(element_id)
         element_type = self.get_element_type_of_object(element)
         if hasattr(element, "text"):
             element.text = text
             self.session.findById(element_id).text = text
-            if log_text:
-                self.logger.info(
-                    "Typing text '%s' into text field '%s'." % (text, element_id)
-                )
-            else:
-                self.logger.info("Typing password into text field '%s'." % element_id)
             time.sleep(self.explicit_wait)
         else:
             self.take_screenshot()

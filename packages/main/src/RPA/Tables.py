@@ -1923,9 +1923,11 @@ class Tables:
                 reader = csv.DictReader(
                     fd, dialect=dialect_name, restkey=str(column_unknown)
                 )
+                rows = list(reader)
+                if not rows and columns is None:
+                    columns = reader.fieldnames
             else:
-                reader = csv.reader(fd, dialect=dialect_name)
-            rows = list(reader)
+                rows = list(csv.reader(fd, dialect=dialect_name))
 
         table = Table(rows, columns)
         notebook_table(self.table_head(table, 10))

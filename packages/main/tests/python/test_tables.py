@@ -514,6 +514,23 @@ def test_keyword_read_table_from_csv(library):
     assert table[0] == ["1", "2", "3"]
 
 
+@pytest.mark.parametrize("columns", [None, ["id", "total"]])
+def test_header_only_csv_round_trip(library, tmp_path, columns):
+    source = tmp_path / "header.csv"
+    source.write_text("invoice_id,amount\n", encoding="utf-8")
+    destination = tmp_path / "copy.csv"
+
+    table = library.read_table_from_csv(
+        source, header=True, columns=columns, dialect="excel", encoding="utf-8"
+    )
+    expected = columns if columns is not None else ["invoice_id", "amount"]
+    assert len(table) == 0
+    assert table.columns == expected
+
+    library.write_table_to_csv(table, destination, encoding="utf-8")
+    assert destination.read_text(encoding="utf-8") == ",".join(expected) + "\n"
+
+
 def test_keyword_read_table_from_csv_no_header(library):
     table = library.read_table_from_csv(RESOURCES / "easy.csv", header=False)
     assert len(table) == 4
