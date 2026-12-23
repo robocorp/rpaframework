@@ -12,7 +12,10 @@ Latest versions
 `Upcoming release <https://github.com/robocorp/rpaframework/projects/3#column-16713994>`_
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-- No changes planned yet for the next release.
+- ``rpaframework-openai``: ``RPA.OpenAI`` keyword ``Chat Completion Create`` uses
+  ``gpt-5.6-terra`` by default, because OpenAI has shut down ``gpt-3.5-turbo``. It sends
+  ``temperature``, ``top_probability``, ``frequency_penalty`` and ``presence_penalty``
+  only when they are set, since some models reject them (:issue:`1393`).
 
 
 `Released <https://pypi.org/project/rpaframework/#history>`_
