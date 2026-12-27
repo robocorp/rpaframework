@@ -1968,11 +1968,8 @@ class XlsxWorkbook(BaseWorkbook):
         first_empty_row: int = first_empty_row or sheet.max_row + 1
         for row_idx, row in enumerate(content):
             values = self._row_to_values(row, columns)
-            for cell_idx, acell in enumerate(sheet[first_empty_row + row_idx]):
-                try:
-                    acell.value = values[cell_idx]
-                except IndexError:
-                    pass
+            for column, value in enumerate(values, start=1):
+                sheet.cell(row=first_empty_row + row_idx, column=column).value = value
 
     def _default_append_rows(self, content, columns, sheet):
         for row in content:

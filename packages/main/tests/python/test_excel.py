@@ -232,6 +232,22 @@ def test_read_worksheet_empty(library):
     assert table_header.dimensions == (0, 0)
 
 
+def test_append_wider_rows_to_formatted_worksheet():
+    library = Files()
+    library.create_workbook(fmt="xlsx")
+    library.set_cell_value(1, "A", "Inventory")
+    library.set_cell_format(2, "A", "0000")
+    rows = [[1, "SKU-1", 0], [2, "SKU-2", 3]]
+
+    library.append_rows_to_worksheet(rows, formatting_as_empty=True)
+
+    assert library.get_cell_value(1, "A") == "Inventory"
+    assert library.get_cell_value(2, "B") == "SKU-1"
+    assert library.get_cell_value(2, "C") == 0
+    assert library.get_cell_value(3, "C") == 3
+    assert library.workbook.book.active["A2"].number_format == "0000"
+
+
 def test_append_to_worksheet_headers(library):
     table = Table(
         [
