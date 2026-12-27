@@ -193,6 +193,9 @@ class Windows(WindowsElementsMixin, DynamicCore):
         id:Units1 > name:${unit}
         class:Button offset:370,0
 
+    Use single or double quotes to match a class name with leading or trailing
+    spaces. For example, ``class:"Button "`` includes a space after ``Button``.
+
     **About locator restrictions**
 
     Visual locators are not supported in this library and they can't be used in the same chain with these

@@ -17,6 +17,11 @@ class TestMatchObject:
             ("Robocorp Window", [("Name", "Robocorp Window", 0)]),
             ("name:Robocorp Window", [("Name", "Robocorp", 0), ("Name", "Window", 0)]),
             ('name:"Robocorp Window"', [("Name", "Robocorp Window", 0)]),
+            (
+                'class:"My Class " and id:42',
+                [("ClassName", "My Class ", 0), ("AutomationId", "42", 0)],
+            ),
+            ("class:' My Class '", [("ClassName", " My Class ", 0)]),
             ('name:"Robocorp\'s Window"', [("Name", "Robocorp's Window", 0)]),
             (
                 'name:"Robocorp\'s Window" class:"My Class"',
