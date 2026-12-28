@@ -12,7 +12,10 @@ Latest versions
 `Upcoming release <https://github.com/robocorp/rpaframework/projects/3#column-16713994>`_
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-- No changes planned yet for the next release.
+- ``rpaframework``: ``RPA.Robocorp.Vault`` can read secrets from Bitwarden, or from a
+  self-hosted server compatible with it, with ``RPA_SECRET_MANAGER`` set to *Bitwarden*
+  (:issue:`1346`). It uses the official Bitwarden CLI, which has to be installed
+  separately.
 
 
 `Released <https://pypi.org/project/rpaframework/#history>`_

@@ -5,9 +5,11 @@ import copy
 import json
 import logging
 import os
+import shutil
+import subprocess
 import traceback
 from abc import abstractmethod, ABCMeta
-from typing import Tuple
+from typing import Any, Dict, Optional, Tuple
 
 import requests
 import yaml
@@ -24,6 +26,22 @@ from .utils import url_join, resolve_path
 
 class RobocorpVaultError(RuntimeError):
     """Raised when there's problem with reading from Robocorp Vault."""
+
+
+class BitwardenVaultError(RuntimeError):
+    """Raised when there's a problem with reading from Bitwarden."""
+
+
+class BitwardenCLINotFoundError(BitwardenVaultError):
+    """Raised when the Bitwarden command-line tool ``bw`` isn't installed."""
+
+
+class BitwardenVaultLockedError(BitwardenVaultError):
+    """Raised when the Bitwarden vault is locked and can't be unlocked."""
+
+
+class BitwardenItemNotFoundError(BitwardenVaultError):
+    """Raised when there's no item with the given name or ID in Bitwarden."""
 
 
 class Secret(collections.abc.Mapping):
@@ -474,10 +492,254 @@ class RobocorpVault(BaseSecretManager):
         return base64.b64encode(aes_enc)
 
 
+class BitwardenVault(BaseSecretManager):
+    """Read-only adapter for secrets stored in Bitwarden, or in a self-hosted
+    server compatible with it. ``Bitwarden`` is a shorter name for this class.
+
+    Requires the official `Bitwarden CLI`_, i.e. the command ``bw``, in ``PATH``.
+
+    The vault is opened with the following environment variables, which are the
+    ones the CLI itself documents:
+
+    - BW_CLIENTID, BW_CLIENTSECRET: Personal API key, needed if the CLI is not
+                                    logged in already
+    - BW_PASSWORD:                  Master password, needed if the vault is locked
+    - BW_SESSION:                   Session key of an already unlocked vault, can
+                                    be used instead of the master password
+
+    They can't be given as arguments, because Robot Framework writes library
+    arguments to its log.
+
+    These are optional, and can be given as arguments as well:
+
+    - RPA_BITWARDEN_SERVER_URL:      URL of a self-hosted server
+    - RPA_BITWARDEN_ORGANIZATION_ID: Use only the items of this organization
+    - RPA_BITWARDEN_COLLECTION_ID:   Use only the items of this collection
+
+    The vault is synced once, when the first secret is read.
+
+    .. _Bitwarden CLI: https://bitwarden.com/help/cli/
+    """
+
+    CREDENTIALS = ("BW_CLIENTID", "BW_CLIENTSECRET", "BW_PASSWORD")
+    # These would change the output or the exit code of the CLI
+    OUTPUT_OPTIONS = ("BW_CLEANEXIT", "BW_QUIET", "BW_RAW", "BW_RESPONSE")
+    DEFAULT_SERVER = "https://bitwarden.com"
+    LINKED_FIELD = 3
+    TIMEOUT = 120  # seconds, for a single CLI command
+
+    def __init__(
+        self,
+        server_url: Optional[str] = None,
+        organization_id: Optional[str] = None,
+        collection_id: Optional[str] = None,
+    ):
+        self.logger = logging.getLogger(__name__)
+        self._server_url = required_env("RPA_BITWARDEN_SERVER_URL", server_url)
+        self._organization_id = required_env(
+            "RPA_BITWARDEN_ORGANIZATION_ID", organization_id
+        )
+        self._collection_id = required_env("RPA_BITWARDEN_COLLECTION_ID", collection_id)
+        self._session = None
+        self._is_open = False
+
+    def get_secret(self, secret_name):
+        """Get the item with given name or ID from Bitwarden.
+
+        The secret contains the ``username`` and ``password`` of the item, if it
+        has them, and all of its custom fields.
+
+        :param secret_name:                 Name or ID of the item, the name has to
+                                            match exactly
+        :returns:                           Secret object
+        :raises BitwardenCLINotFoundError:  The command ``bw`` is not installed
+        :raises BitwardenVaultLockedError:  The vault is locked
+        :raises BitwardenItemNotFoundError: No item with given name or ID
+        :raises BitwardenVaultError:        Any other error, e.g. a failed login or
+                                            many items with the same name
+        """
+        if not self._is_open:
+            self._open()
+
+        # NOTE: The search of the CLI also finds partial matches, and matches in
+        #  other fields. Because of that the items are compared here, which also
+        #  keeps the name out of the command line.
+        items = [
+            item
+            for item in self._run_json(list, "list", "items")
+            if secret_name in (item.get("id"), item.get("name"))
+            and self._is_included(item)
+        ]
+        if not items:
+            raise BitwardenItemNotFoundError(
+                f"No item with name or ID {secret_name!r} in Bitwarden"
+            )
+        if len(items) > 1:
+            ids = ", ".join(str(item.get("id")) for item in items)
+            raise BitwardenVaultError(
+                f"Multiple items with name {secret_name!r} in Bitwarden,"
+                f" use one of these IDs instead: {ids}"
+            )
+
+        return Secret(items[0]["name"], "", self._to_values(items[0]))
+
+    def set_secret(self, secret: Secret) -> None:
+        """Not supported, secrets can only be read from Bitwarden.
+
+        :param secret:               A ``Secret`` object
+        :raises NotImplementedError: Always
+        """
+        raise NotImplementedError("Secrets in Bitwarden are read-only")
+
+    def _is_included(self, item: Dict[str, Any]) -> bool:
+        # NOTE: The CLI has filters for these, but it returns the items which match
+        #  any of the filters instead of all of them.
+        organization, collection = self._organization_id, self._collection_id
+        if organization and item.get("organizationId") != organization:
+            return False
+        if collection and collection not in (item.get("collectionIds") or []):
+            return False
+        return True
+
+    def _to_values(self, item: Dict[str, Any]) -> Dict[str, str]:
+        values = {}
+        for field in item.get("fields") or []:
+            # Linked fields only refer to the username or password
+            if field.get("name") and field.get("type") != self.LINKED_FIELD:
+                values[field["name"]] = field.get("value") or ""
+
+        login = item.get("login") or {}
+        for key in ("username", "password"):
+            if login.get(key) is not None:
+                values[key] = login[key]
+
+        return values
+
+    def _open(self):
+        """Log in, unlock, and sync the vault, as needed."""
+        self._session = os.getenv("BW_SESSION")
+        status = self._run_json(dict, "status")
+        state = status.get("status")
+
+        if self._server_url:
+            server = self._clean_url(self._server_url)
+            current = self._clean_url(status.get("serverUrl"))
+            if server != current:
+                if state != "unauthenticated":
+                    raise BitwardenVaultError(
+                        f"Bitwarden CLI is logged in to {current} instead of {server},"
+                        " log out with `bw logout` first"
+                    )
+                self._run("config", "server", server)
+
+        if state == "unauthenticated":
+            if not (os.getenv("BW_CLIENTID") and os.getenv("BW_CLIENTSECRET")):
+                raise BitwardenVaultError(
+                    "Bitwarden CLI is not logged in, set the environment variables"
+                    " BW_CLIENTID and BW_CLIENTSECRET, or log in with `bw login`"
+                )
+            self._run(
+                "login", "--apikey", credentials=("BW_CLIENTID", "BW_CLIENTSECRET")
+            )
+            state = "locked"
+
+        if state != "unlocked":
+            if not os.getenv("BW_PASSWORD"):
+                raise BitwardenVaultLockedError(
+                    "Bitwarden vault is locked, set the environment variable"
+                    " BW_PASSWORD, or BW_SESSION with a valid session key"
+                )
+            self._session = self._run(
+                "unlock",
+                "--passwordenv",
+                "BW_PASSWORD",
+                "--raw",
+                credentials=("BW_PASSWORD",),
+            ).strip()
+
+        self._run("sync")
+        self._is_open = True
+
+    def _clean_url(self, url: Optional[str]) -> str:
+        url = (url or self.DEFAULT_SERVER).rstrip("/")
+        return self.DEFAULT_SERVER if url == "https://vault.bitwarden.com" else url
+
+    def _run_json(self, expected: type, *args: str) -> Any:
+        output = self._run(*args)
+        try:
+            content = json.loads(output)
+        except ValueError:
+            content = None
+
+        # NOTE: Raised outside of the handler, because the original exception
+        #  includes the whole output, i.e. secrets.
+        if not isinstance(content, expected):
+            raise BitwardenVaultError(f"Unexpected output from `bw {' '.join(args)}`")
+        return content
+
+    def _run(self, *args: str, credentials: Tuple[str, ...] = ()) -> str:
+        """Run a CLI command and return its output.
+
+        Secrets are passed in the environment, because command lines are visible
+        to other users of the machine. Each command gets only those it needs.
+        """
+        executable = shutil.which("bw")
+        if executable is None:
+            raise BitwardenCLINotFoundError(
+                "Bitwarden CLI is not installed, the command `bw` was not found in"
+                " PATH. See https://bitwarden.com/help/cli/"
+            )
+
+        env = dict(os.environ, BW_NOINTERACTION="true")
+        for name in self.CREDENTIALS + self.OUTPUT_OPTIONS:
+            if name not in credentials:
+                env.pop(name, None)
+        if self._session:
+            env["BW_SESSION"] = self._session
+
+        try:
+            result = subprocess.run(
+                [executable, *args],
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                env=env,
+                encoding="utf-8",
+                errors="replace",
+                timeout=self.TIMEOUT,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            result = None
+
+        command = f"`bw {args[0]}`"
+        if result is None:  # Raised here for the same reason as in `_run_json`
+            raise BitwardenVaultError(
+                f"Bitwarden CLI command {command} took over {self.TIMEOUT} seconds"
+            )
+        if result.returncode == 0:
+            return result.stdout
+
+        if "vault is locked" in result.stderr.lower():
+            self._is_open = False
+            raise BitwardenVaultLockedError("Bitwarden vault is locked")
+
+        # The actual message comes last, there can be a stack trace before it
+        lines = result.stderr.strip().splitlines() or [f"exit code {result.returncode}"]
+        details = lines[-1]
+        for secret in [self._session, *map(os.getenv, self.CREDENTIALS)]:
+            if secret:
+                details = details.replace(secret, "***")
+        raise BitwardenVaultError(f"Bitwarden CLI command {command} failed: {details}")
+
+
+# Shorter name for ``RPA_SECRET_MANAGER`` and ``default_adapter``
+Bitwarden = BitwardenVault
+
+
 class Vault:
     """`Vault` is a library for interacting with secrets stored in the `Robocorp
-    Control Room Vault`_ (by default) or file-based secrets, which can be taken
-    into use by setting some environment variables.
+    Control Room Vault`_ (by default), file-based secrets, or `Bitwarden`_, which
+    can be taken into use by setting some environment variables.
 
     Robocorp Vault relies on environment variables, which are normally set
     automatically by the Robocorp Work Agent or Assistant when a run is
@@ -520,6 +782,26 @@ class Vault:
         swaglabs:
             username: standard_user
             password: secret_sauce
+
+    Secrets can be read from Bitwarden, or from a self-hosted server compatible
+    with it, if the official `Bitwarden CLI`_ is installed. A secret is an item
+    in the vault, found by its exact name or ID, and it contains the username,
+    the password, and the custom fields of the item. Secrets in Bitwarden can't be
+    modified with this library.
+
+    - ``RPA_SECRET_MANAGER``: Bitwarden
+    - ``BW_CLIENTID`` and ``BW_CLIENTSECRET``: Personal API key, not needed if the
+      CLI is already logged in
+    - ``BW_PASSWORD``: Master password, not needed if ``BW_SESSION`` has the session
+      key of an unlocked vault
+    - ``RPA_BITWARDEN_SERVER_URL``: URL of a self-hosted server (optional)
+    - ``RPA_BITWARDEN_ORGANIZATION_ID``: Use only the items of this organization
+      (optional)
+    - ``RPA_BITWARDEN_COLLECTION_ID``: Use only the items of this collection
+      (optional)
+
+    .. _Bitwarden: https://bitwarden.com/
+    .. _Bitwarden CLI: https://bitwarden.com/help/cli/
 
     **Examples of Using Secrets in a Robot**
 
