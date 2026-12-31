@@ -12,7 +12,9 @@ Latest versions
 `Upcoming release <https://github.com/robocorp/rpaframework/projects/3#column-16713994>`_
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-- No changes planned yet for the next release.
+- ``rpaframework``: ``RPA.HTTP`` no longer decodes the whole response body for the log
+  when only its beginning is logged (log level above ``DEBUG``), which made keywords such
+  as ``Download`` very slow with large files (:issue:`1121`).
 
 
 `Released <https://pypi.org/project/rpaframework/#history>`_
