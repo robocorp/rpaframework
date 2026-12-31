@@ -1,5 +1,6 @@
 # pylint: disable=C0411,C0412,C0413
 import logging
+from io import BytesIO
 from pathlib import Path
 import re
 from typing import Any, Optional, Union, List
@@ -7,6 +8,7 @@ from urllib.parse import urlparse
 
 import RequestsLibrary.log
 from RequestsLibrary.utils import is_file_descriptor
+from requests import Response
 from robot.api import logger
 
 from RPA.core.notebook import notebook_file
@@ -15,12 +17,34 @@ from RPA.FileSystem import FileSystem
 LOG_CHAR_LIMIT = 10000
 
 
+def is_log_truncated():
+    return logging.getLogger().level > logging.DEBUG
+
+
+def get_response_text_to_log(response, limit=LOG_CHAR_LIMIT):
+    """Decode only the part of the response body that ends up in the log.
+
+    ``response.text`` detects the encoding of the whole body and decodes all of it,
+    which takes very long with large (binary) files.
+    """
+    # One character takes at most 4 bytes. Leave room for a byte order mark and for the
+    # one character over the limit that gets the text marked as truncated.
+    max_bytes = (limit + 2) * 4
+    if not is_log_truncated() or len(response.content or b"") <= max_bytes:
+        return response.text
+
+    beginning = Response()
+    beginning.encoding = response.encoding
+    beginning.raw = BytesIO(response.content[:max_bytes])
+    return beginning.text
+
+
 def log_response(response):
     logger.debug(
         "%s Response : url=%s \n " % (response.request.method.upper(), response.url)
         + "status=%s, reason=%s \n " % (response.status_code, response.reason)
         + "headers=%s \n " % response.headers
-        + "body=%s \n " % format_data_to_log_string(response.text)
+        + "body=%s \n " % format_data_to_log_string(get_response_text_to_log(response))
     )
 
 
@@ -48,7 +72,7 @@ def format_data_to_log_string(data, limit=LOG_CHAR_LIMIT):
     if is_file_descriptor(data):
         return repr(data)
 
-    if len(data) > limit and logging.getLogger().level > 10:
+    if len(data) > limit and is_log_truncated():
         data = (
             "%s... (set the log level to DEBUG or TRACE to see the full content)"
             % data[:limit]
