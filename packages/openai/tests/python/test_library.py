@@ -1,3 +1,4 @@
+import pytest
 from RPA.OpenAI import OpenAI
 from unittest.mock import MagicMock
 
@@ -57,6 +58,14 @@ def test_completion_create_result_format_error():
 
     response = lib.completion_create("Foobar", result_format="missing_value")
     assert response == None
+
+def test_completion_create_is_deprecated():
+    lib = OpenAI()
+    lib.authorize_to_openai("test-api-key")
+    lib.client.completions.create = MagicMock()
+
+    with pytest.warns(DeprecationWarning, match="chat_completion_create"):
+        lib.completion_create("Foobar")
 
 def test_image_create_without_result_format():
     lib = OpenAI()
@@ -219,6 +228,23 @@ def test_chat_completion_create_with_new_client():
     response = lib.chat_completion_create("Hello", model="gpt-3.5-turbo")
     assert response[0] == "Hello from ChatGPT"
     assert len(response[1]) == 2  # user message + assistant response
+
+
+def test_chat_completion_create_sends_only_given_sampling_options():
+    """Some models reject the sampling options, so the defaults must not send them"""
+    lib = OpenAI()
+    lib.authorize_to_openai("test-api-key")
+    lib.client.chat.completions.create = MagicMock()
+
+    lib.chat_completion_create("Hello")
+    sent = lib.client.chat.completions.create.call_args.kwargs
+    assert set(sent) == {"model", "messages"}
+
+    lib.chat_completion_create("Hello", temperature=0, presence_penalty=0.5)
+    sent = lib.client.chat.completions.create.call_args.kwargs
+    assert set(sent) == {"model", "messages", "temperature", "presence_penalty"}
+    assert sent["temperature"] == 0
+    assert sent["presence_penalty"] == 0.5
 
 
 def test_image_create_with_new_client():

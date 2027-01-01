@@ -1,4 +1,5 @@
 import logging
+import warnings
 from typing import Optional, List
 from openai import OpenAI as OpenAIClient, AzureOpenAI
 
@@ -19,13 +20,12 @@ class OpenAI:
         Library    RPA.OpenAI
 
         *** Tasks ***
-        Create a text completion
+        Create a chat completion
             ${secrets}   Get Secret   secret_name=OpenAI
             Authorize To OpenAI   api_key=${secrets}[key]
-            ${completion}    Completion Create
-            ...     Write a tagline for an ice cream shop
-            ...     temperature=0.6
-            Log   ${completion}
+            ${response}   @{conversation}=    Chat Completion Create
+            ...     user_content=Write a tagline for an ice cream shop
+            Log   ${response}
 
     **Python example usage**
 
@@ -38,11 +38,10 @@ class OpenAI:
         baselib = OpenAI()
         baselib.authorize_to_openai(secrets["key"])
 
-        result = baselib.completion_create(
-            Create a tagline for icecream shop',
-            temperature=0.6,
+        response, conversation = baselib.chat_completion_create(
+            user_content="Write a tagline for an ice cream shop",
         )
-        print(result)
+        print(response)
     """  # noqa: E501
 
     ROBOT_LIBRARY_SCOPE = "GLOBAL"
@@ -135,7 +134,12 @@ class OpenAI:
         presence_penalty: Optional[int] = 0,
         result_format: Optional[str] = "string",
     ) -> None:
-        """Keyword for creating text completions in OpenAI and Azure OpenAI.
+        """*DEPRECATED!!* Use `Chat Completion Create` instead.
+
+        OpenAI has shut down the models of the legacy completions endpoint,
+        including the default ``model`` of this keyword.
+
+        Keyword for creating text completions in OpenAI and Azure OpenAI.
         Keyword returns a text string.
 
         **Note**. When using ``Azure OpenAI`` you must provide the ``deployment_name``
@@ -176,6 +180,11 @@ class OpenAI:
             print(result)
 
         """  # noqa: E501
+        warnings.warn(
+            "completion_create is deprecated, use chat_completion_create instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         # Use the new client API
         if not self.client:
             raise ValueError("OpenAI client not initialized. Please call authorize_to_openai() or authorize_to_azure_openai() first.")
@@ -202,12 +211,12 @@ class OpenAI:
         self,
         user_content: str = None,
         conversation: Optional[List] = None,
-        model: Optional[str] = "gpt-3.5-turbo",
+        model: Optional[str] = "gpt-5.6-terra",
         system_content: Optional[str] = None,
-        temperature: Optional[int] = 1,
-        top_probability: Optional[int] = 1,
-        frequency_penalty: Optional[int] = 0,
-        presence_penalty: Optional[int] = 0,
+        temperature: Optional[float] = None,
+        top_probability: Optional[float] = None,
+        frequency_penalty: Optional[float] = None,
+        presence_penalty: Optional[float] = None,
     ) -> None:
         """Keyword for creating ChatGPT text completions using OpenAI or Azure OpenAI.
         Keyword returns the response as a string and the message history as a list.
@@ -215,11 +224,15 @@ class OpenAI:
         **Note**. When using ``Azure OpenAI`` you must provide the ``deployment_name``
         as the ``model`` parameter instead of the model ID used with ``OpenAI``.
 
+        **Note**. ``temperature``, ``top_probability``, ``frequency_penalty`` and
+        ``presence_penalty`` are sent only when you set them, because some models
+        reject them.
+
         :param user_content: Text submitted to ChatGPT to generate completions.
         :param conversation: List containing the conversation to be continued. Leave
          empty for a new conversation.
-        :param model: For ``OpenAI`` the ID of the model to use, e.g. ``gpt-4``
-         or ``gpt-3.5-turbo``. For ``Azure OpenAI`` the Deployment name,
+        :param model: For ``OpenAI`` the ID of the model to use, e.g.
+         ``gpt-5.6-terra``. For ``Azure OpenAI`` the Deployment name,
          e.g. ``myGPT4deployment``.
         :param system_content: The system message helps set the behavior of
          the assistant.
@@ -265,13 +278,16 @@ class OpenAI:
         if not self.client:
             raise ValueError("OpenAI client not initialized. Please call authorize_to_openai() or authorize_to_azure_openai() first.")
 
+        sampling = {
+            "temperature": temperature,
+            "top_p": top_probability,
+            "frequency_penalty": frequency_penalty,
+            "presence_penalty": presence_penalty,
+        }
         response = self.client.chat.completions.create(
             model=model,
             messages=conversation,
-            temperature=temperature,
-            top_p=top_probability,
-            frequency_penalty=frequency_penalty,
-            presence_penalty=presence_penalty,
+            **{name: value for name, value in sampling.items() if value is not None},
         )
         self.logger.info(response)
         text = response.choices[0].message.content
