@@ -1,4 +1,5 @@
 import logging
+import warnings
 from typing import Optional, List
 from openai import OpenAI as OpenAIClient, AzureOpenAI
 
@@ -19,13 +20,12 @@ class OpenAI:
         Library    RPA.OpenAI
 
         *** Tasks ***
-        Create a text completion
+        Create a chat completion
             ${secrets}   Get Secret   secret_name=OpenAI
             Authorize To OpenAI   api_key=${secrets}[key]
-            ${completion}    Completion Create
-            ...     Write a tagline for an ice cream shop
-            ...     temperature=0.6
-            Log   ${completion}
+            ${response}   @{conversation}=    Chat Completion Create
+            ...     user_content=Write a tagline for an ice cream shop
+            Log   ${response}
 
     **Python example usage**
 
@@ -38,11 +38,10 @@ class OpenAI:
         baselib = OpenAI()
         baselib.authorize_to_openai(secrets["key"])
 
-        result = baselib.completion_create(
-            Create a tagline for icecream shop',
-            temperature=0.6,
+        response, conversation = baselib.chat_completion_create(
+            user_content="Write a tagline for an ice cream shop",
         )
-        print(result)
+        print(response)
     """  # noqa: E501
 
     ROBOT_LIBRARY_SCOPE = "GLOBAL"
@@ -135,7 +134,12 @@ class OpenAI:
         presence_penalty: Optional[int] = 0,
         result_format: Optional[str] = "string",
     ) -> None:
-        """Keyword for creating text completions in OpenAI and Azure OpenAI.
+        """*DEPRECATED!!* Use `Chat Completion Create` instead.
+
+        OpenAI has shut down the models of the legacy completions endpoint,
+        including the default ``model`` of this keyword.
+
+        Keyword for creating text completions in OpenAI and Azure OpenAI.
         Keyword returns a text string.
 
         **Note**. When using ``Azure OpenAI`` you must provide the ``deployment_name``
@@ -176,6 +180,11 @@ class OpenAI:
             print(result)
 
         """  # noqa: E501
+        warnings.warn(
+            "completion_create is deprecated, use chat_completion_create instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         # Use the new client API
         if not self.client:
             raise ValueError("OpenAI client not initialized. Please call authorize_to_openai() or authorize_to_azure_openai() first.")

@@ -1,3 +1,4 @@
+import pytest
 from RPA.OpenAI import OpenAI
 from unittest.mock import MagicMock
 
@@ -57,6 +58,14 @@ def test_completion_create_result_format_error():
 
     response = lib.completion_create("Foobar", result_format="missing_value")
     assert response == None
+
+def test_completion_create_is_deprecated():
+    lib = OpenAI()
+    lib.authorize_to_openai("test-api-key")
+    lib.client.completions.create = MagicMock()
+
+    with pytest.warns(DeprecationWarning, match="chat_completion_create"):
+        lib.completion_create("Foobar")
 
 def test_image_create_without_result_format():
     lib = OpenAI()
