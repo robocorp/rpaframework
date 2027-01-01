@@ -14,6 +14,7 @@ from email import (
     message_from_binary_file,
 )  # pylint: disable=E0611
 from email.charset import QP, add_charset  # pylint: disable=E0611
+from email.errors import MessageError  # pylint: disable=E0611
 from email.generator import Generator  # pylint: disable=E0611
 from email.header import decode_header, make_header  # pylint: disable=E0611
 from email.message import Message  # pylint: disable=E0611
@@ -21,6 +22,7 @@ from email.mime.base import MIMEBase  # pylint: disable=E0611
 from email.mime.image import MIMEImage  # pylint: disable=E0611
 from email.mime.multipart import MIMEMultipart  # pylint: disable=E0611
 from email.mime.text import MIMEText  # pylint: disable=E0611
+from email.policy import compat32  # pylint: disable=E0611
 from enum import Enum
 from functools import wraps
 from imaplib import IMAP4_SSL
@@ -148,7 +150,9 @@ def get_attachments_from_message(
                 filename = f"untitled.{ext}"
 
             if save_attachments_directory:
-                data = part.get_payload(decode=True)
+                data = get_part_content(part)
+                if data is None:
+                    continue
                 full_filepath = os.path.join(save_attachments_directory, filename)
                 with open(full_filepath, "wb") as f:
                     f.write(data)
@@ -159,10 +163,48 @@ def get_attachments_from_message(
     message_dict["attachments"] = attachments
 
 
+def get_part_content(part: Message) -> Optional[bytes]:
+    """Returns the content of an attachment, which can be an email as well."""
+    if not part.is_multipart():
+        return part.get_payload(decode=True)
+
+    # An attached email is parsed into another message object, so it has no payload to
+    #  decode. Write it back as it was received, without folding its headers again.
+    policy = compat32.clone(linesep="\r\n", max_line_length=None)
+    try:
+        _, _, content = part.as_bytes(policy=policy).partition(b"\r\n\r\n")
+    except (MessageError, UnicodeError):  # too damaged to be written back
+        return None
+    if str(part.get("Content-Transfer-Encoding", "")).strip().lower() == "base64":
+        # Not allowed by the standard, but some email clients do it.
+        try:
+            return base64.b64decode(content)
+        except ValueError:  # malformed, so keep what was received
+            pass
+    return content
+
+
+def get_attached_email_filename(part: Message) -> Optional[str]:
+    """Names an attached email after its subject, since it may come without a name."""
+    if (
+        part.get_content_type() != "message/rfc822"
+        or part.get_content_disposition() != "attachment"
+    ):
+        return None
+
+    subject = part.get_payload(0).get("Subject", "")
+    try:
+        subject = str(make_header(decode_header(subject)))
+    except (LookupError, ValueError, MessageError):  # unknown charset or malformed
+        subject = str(subject)
+    name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", subject).strip(" .")[:100]
+    return f"{name or 'untitled'}.eml"
+
+
 def get_part_filename(msg: Message) -> Optional[str]:
     filename = msg.get_filename()
     if not filename:
-        return None
+        return get_attached_email_filename(msg)
 
     decoded = decode_header(filename)
     if decoded[0][1] is not None:
@@ -1240,7 +1282,7 @@ class ImapSmtp(OAuthMixin):
             if not overwrite:
                 filepath = counter_duplicate_path(filepath)
             self.logger.info("Attachment filepath: %r", filepath)
-            payload = part.get_payload(decode=True)
+            payload = get_part_content(part)
             if payload:
                 self.logger.info(
                     "Saving attachment: %s",

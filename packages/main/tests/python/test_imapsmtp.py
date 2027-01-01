@@ -1,3 +1,4 @@
+import base64
 from email import message_from_bytes
 from email.mime.base import MIMEBase
 from email.mime.multipart import MIMEMultipart
@@ -257,3 +258,160 @@ def test_get_decoded_email_body_ignores_inline_binary(library):
 
     assert body == "plain body"
     assert not has_attachments
+
+
+ATTACHED_EMAIL = (
+    b"Subject: Quarterly report\r\n"
+    b"From: sender@domain.com\r\n"
+    b"X-Long-Header: " + b"a long value " * 12 + b"\r\n"
+    b'Content-Type: multipart/mixed; boundary="inner"\r\n'
+    b"\r\n"
+    b"--inner\r\n"
+    b"Content-Type: text/plain; charset=utf-8\r\n"
+    b"Content-Transfer-Encoding: 8bit\r\n"
+    b"\r\n"
+    b"Relat\xc3\xb3rio\r\n"
+    b"--inner\r\n"
+    b"Content-Type: application/pdf\r\n"
+    b'Content-Disposition: attachment; filename="report.pdf"\r\n'
+    b"Content-Transfer-Encoding: base64\r\n"
+    b"\r\n"
+    b"JVBERg==\r\n"
+    b"--inner--\r\n"
+)
+
+
+def _raw_message_with_attached_email(
+    *headers, content=ATTACHED_EMAIL, content_type=b"message/rfc822"
+):
+    part_headers = b"".join(header + b"\r\n" for header in headers)
+    return (
+        b"Subject: Outer\r\n"
+        b'Content-Type: multipart/mixed; boundary="outer"\r\n'
+        b"\r\n"
+        b"--outer\r\n"
+        b"Content-Type: text/plain\r\n"
+        b"\r\n"
+        b"See the attached email\r\n"
+        b"--outer\r\n"
+        b"Content-Type: " + content_type + b"\r\n" + part_headers + b"\r\n"
+        # The line break before a boundary belongs to the boundary.
+        + content
+        + b"\r\n--outer--\r\n"
+    )
+
+
+def _message_with_attached_email(*headers, **kwargs):
+    return message_from_bytes(_raw_message_with_attached_email(*headers, **kwargs))
+
+
+NAMED_ATTACHMENT = b'Content-Disposition: attachment; filename="forwarded.msg"'
+
+
+def test_save_attachment_attached_email(library, tmp_path):
+    message = _message_with_attached_email(NAMED_ATTACHMENT)
+
+    saved = library.save_attachment(message, tmp_path, overwrite=False)
+
+    assert saved == [str(tmp_path / "forwarded.msg"), str(tmp_path / "report.pdf")]
+    assert (tmp_path / "forwarded.msg").read_bytes() == ATTACHED_EMAIL
+    assert (tmp_path / "report.pdf").read_bytes() == b"%PDF"
+
+
+def test_save_attachment_attached_email_in_base64(library, tmp_path):
+    message = _message_with_attached_email(
+        NAMED_ATTACHMENT,
+        b"Content-Transfer-Encoding: base64",
+        content=base64.encodebytes(ATTACHED_EMAIL),
+    )
+
+    saved = library.save_attachment(message, tmp_path, overwrite=False)
+
+    assert saved == [str(tmp_path / "forwarded.msg")]
+    assert (tmp_path / "forwarded.msg").read_bytes() == ATTACHED_EMAIL
+
+
+def test_save_attachment_attached_email_in_malformed_base64(library, tmp_path):
+    message = _message_with_attached_email(
+        NAMED_ATTACHMENT, b"Content-Transfer-Encoding: base64", content=b"abcde"
+    )
+
+    library.save_attachment(message, tmp_path, overwrite=False)
+
+    assert (tmp_path / "forwarded.msg").read_bytes().strip() == b"abcde"
+
+
+def test_save_attachment_skips_damaged_attached_email(library, tmp_path):
+    damaged = ATTACHED_EMAIL.replace(b"--inner\r\n", b"--other\r\n")
+    raw_message = _raw_message_with_attached_email(NAMED_ATTACHMENT, content=damaged)
+    eml_file = tmp_path / "outer.eml"
+    eml_file.write_bytes(raw_message)
+
+    message = library.convert_eml_file_into_message(eml_file, str(tmp_path))
+    saved = library.save_attachment(
+        message_from_bytes(raw_message), tmp_path, overwrite=False
+    )
+
+    assert message["attachments"] == saved == []
+
+
+def test_save_attachment_delivery_status(library, tmp_path):
+    status = b"Reporting-MTA: dns; domain.com\r\n\r\nAction: failed\r\n"
+    message = _message_with_attached_email(
+        b'Content-Disposition: attachment; filename="status.txt"',
+        content=status,
+        content_type=b"message/delivery-status",
+    )
+
+    library.save_attachment(message, tmp_path, overwrite=False)
+
+    assert (tmp_path / "status.txt").read_bytes().strip() == status.strip()
+
+
+@pytest.mark.parametrize(
+    "subject, filename",
+    [
+        (b"Subject: Quarterly report", "Quarterly report.eml"),
+        (b"Subject: =?utf-8?b?UmVsYXTDs3Jpbw==?=", "Relatório.eml"),
+        (b'Subject: RE: a/b\\c "d"?', "RE_ a_b_c _d__.eml"),
+        (b"Subject: " + b"x" * 300, "x" * 100 + ".eml"),
+        (b"Subject: ", "untitled.eml"),
+        (b"X-Other: no subject", "untitled.eml"),
+        (b"Subject: =?x-unknown?q?caf=E9?=", "=_x-unknown_q_caf=E9_=.eml"),
+    ],
+)
+def test_save_attachment_attached_email_without_filename(
+    library, tmp_path, subject, filename
+):
+    content = subject + b"\r\n\r\nbody"
+    message = _message_with_attached_email(
+        b"Content-Disposition: attachment", content=content
+    )
+
+    saved = library.save_attachment(message, tmp_path, overwrite=False)
+
+    assert saved == [str(tmp_path / filename)]
+    assert (tmp_path / filename).read_bytes() == content
+    assert library.get_decoded_email_body(message)[1]
+
+
+def test_save_attachment_skips_email_not_marked_as_attachment(library, tmp_path):
+    content = b"Subject: Returned\r\n\r\nbody"
+    message = _message_with_attached_email(content=content)
+
+    assert not library.save_attachment(message, tmp_path, overwrite=False)
+    assert not library.get_decoded_email_body(message)[1]
+
+
+def test_convert_eml_with_attached_email(library, tmp_path):
+    eml_file = tmp_path / "outer.eml"
+    eml_file.write_bytes(_raw_message_with_attached_email(NAMED_ATTACHMENT))
+
+    message = library.convert_eml_file_into_message(eml_file, str(tmp_path))
+
+    assert message["attachments"] == [
+        str(tmp_path / "forwarded.msg"),
+        str(tmp_path / "report.pdf"),
+    ]
+
+    assert (tmp_path / "forwarded.msg").read_bytes() == ATTACHED_EMAIL

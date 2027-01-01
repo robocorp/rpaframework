@@ -12,7 +12,11 @@ Latest versions
 `Upcoming release <https://github.com/robocorp/rpaframework/projects/3#column-16713994>`_
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-- No changes planned yet for the next release.
+- ``rpaframework``: ``RPA.Email.ImapSmtp`` keywords ``Save Attachment`` and ``Save
+  Attachments`` save emails that are attached to an email, which were skipped until now.
+  An attached email without a file name is named after its subject, such as
+  ``Quarterly report.eml``, and sets ``Has-Attachments``. ``Convert Eml File Into
+  Message`` no longer fails when it saves such an attachment (:issue:`1056`).
 
 
 `Released <https://pypi.org/project/rpaframework/#history>`_
