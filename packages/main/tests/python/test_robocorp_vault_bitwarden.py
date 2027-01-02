@@ -299,6 +299,58 @@ def test_server_already_set(cli, current, wanted):
     assert "config" not in cli.commands
 
 
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://localhost:8080",
+        "https://vault.example.com/bitwarden",
+        "https://[::1]:8443",
+    ],
+)
+def test_valid_server(cli, url):
+    BitwardenVault(server_url=url).get_secret("swaglabs")
+    assert cli.server == url
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "--help",
+        "-https://vault.example.com",
+        "vault.example.com",
+        "ftp://vault.example.com",
+        "https://",
+        "https:///path",
+        "https://:8080",
+        "https://[::1",
+        "https://vault.example.com:port",
+        "https://vault.example.com/a b",
+        " https://vault.example.com",
+        "https://vault.example.com\n",
+        "https://vault.example.com&calc",
+        "https://vault.example.com|calc",
+        "https://vault.example.com>file",
+        "https://vault.example.com^",
+        "https://vault.example.com/%PATH%",
+        'https://vault.example.com"',
+        "https://vault.example.com/$(id)",
+        "https://vault.example.com;id",
+        f"https://user:{PASSWORD}@vault.example.com",
+    ],
+)
+@pytest.mark.parametrize("from_env", [True, False])
+def test_invalid_server(cli, monkeypatch, url, from_env):
+    if from_env:
+        monkeypatch.setenv("RPA_BITWARDEN_SERVER_URL", url)
+    adapter = BitwardenVault(server_url=None if from_env else url)
+    with pytest.raises(BitwardenVaultError, match="Invalid Bitwarden server") as err:
+        adapter.get_secret("swaglabs")
+
+    assert_no_secrets(str(err.value))
+    assert err.value.__context__ is None
+    assert not cli.calls
+
+
 def test_logged_in_to_another_server(cli):
     cli.status = "locked"
     with pytest.raises(BitwardenVaultError, match="bw logout"):

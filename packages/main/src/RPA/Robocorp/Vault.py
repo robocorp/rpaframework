@@ -5,11 +5,13 @@ import copy
 import json
 import logging
 import os
+import re
 import shutil
 import subprocess
 import traceback
 from abc import abstractmethod, ABCMeta
 from typing import Any, Dict, Optional, Tuple
+from urllib.parse import urlsplit
 
 import requests
 import yaml
@@ -516,7 +518,8 @@ class BitwardenVault(BaseSecretManager):
     - RPA_BITWARDEN_ORGANIZATION_ID: Use only the items of this organization
     - RPA_BITWARDEN_COLLECTION_ID:   Use only the items of this collection
 
-    The vault is synced once, when the first secret is read.
+    The vault is synced once, when the first secret is read. See the documentation
+    of ``Vault`` for what to take into account when using this.
 
     .. _Bitwarden CLI: https://bitwarden.com/help/cli/
     """
@@ -525,6 +528,9 @@ class BitwardenVault(BaseSecretManager):
     # These would change the output or the exit code of the CLI
     OUTPUT_OPTIONS = ("BW_CLEANEXIT", "BW_QUIET", "BW_RAW", "BW_RESPONSE")
     DEFAULT_SERVER = "https://bitwarden.com"
+    # The URL is a command-line argument, and with an npm-installed CLI on Windows it
+    # goes through ``cmd.exe``. Everything that is special there is left out.
+    SERVER_CHARACTERS = re.compile(r"[A-Za-z0-9._~:/\[\]-]+")
     LINKED_FIELD = 3
     TIMEOUT = 120  # seconds, for a single CLI command
 
@@ -617,6 +623,13 @@ class BitwardenVault(BaseSecretManager):
 
     def _open(self):
         """Log in, unlock, and sync the vault, as needed."""
+        if self._server_url and not self._is_valid_url(self._server_url):
+            # The value is not included, because there can be credentials in it
+            raise BitwardenVaultError(
+                "Invalid Bitwarden server URL, it has to start with http:// or"
+                " https://, have a host, and have no spaces or special characters"
+            )
+
         self._session = os.getenv("BW_SESSION")
         status = self._run_json(dict, "status")
         state = status.get("status")
@@ -659,6 +672,17 @@ class BitwardenVault(BaseSecretManager):
 
         self._run("sync")
         self._is_open = True
+
+    def _is_valid_url(self, url: str) -> bool:
+        # NOTE: Checked first, because `urlsplit` ignores some of the whitespace
+        if not self.SERVER_CHARACTERS.fullmatch(url):
+            return False
+        try:
+            parts = urlsplit(url)
+            _ = parts.port  # Raises an error if it's not valid
+        except ValueError:
+            return False
+        return parts.scheme in ("http", "https") and bool(parts.hostname)
 
     def _clean_url(self, url: Optional[str]) -> str:
         url = (url or self.DEFAULT_SERVER).rstrip("/")
@@ -799,6 +823,18 @@ class Vault:
       (optional)
     - ``RPA_BITWARDEN_COLLECTION_ID``: Use only the items of this collection
       (optional)
+
+    Some things to take into account when using Bitwarden:
+
+    - The CLI stays logged in on the machine after the run, and if a server URL is
+      given, it's saved in the settings of the CLI. This matters especially on a
+      shared machine, where you can run ``bw logout`` afterwards.
+    - Each ``Get Secret`` lists all items the account can access, and the CLI decrypts
+      all of them. For a large vault, use the API key of an account which has access
+      only to what the robot needs, e.g. to one collection. The organization and
+      collection IDs above only limit which of the items can be found.
+    - If an item has a custom field called ``username`` or ``password``, the username
+      or password of the login is used instead of it.
 
     .. _Bitwarden: https://bitwarden.com/
     .. _Bitwarden CLI: https://bitwarden.com/help/cli/
