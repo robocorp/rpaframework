@@ -12,8 +12,10 @@ Latest versions
 `Upcoming release <https://github.com/robocorp/rpaframework/projects/3#column-16713994>`_
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-- **RPA.Windows**: Preserve leading and trailing spaces inside quoted class
-  names in Windows locators (:issue:`1151`).
+- ``rpaframework-core``: Windows locators keep leading and trailing spaces inside a
+  quoted class name, so ``class:"Button "`` matches a class name that ends with a space.
+  The ``RPA.Windows`` documentation in ``rpaframework-windows`` describes this
+  (:issue:`1151`, :pr:`1395`).
 
 
 `Released <https://pypi.org/project/rpaframework/#history>`_
