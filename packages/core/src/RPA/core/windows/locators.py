@@ -261,7 +261,15 @@ class MatchObject:
             default_values.append(part_text)
 
     def add_locator(self, control_strategy: str, value: str, level: int = 0) -> None:
-        value = value.strip("\"' ")
+        # Spaces inside a quoted class name are part of the UIA ClassName.
+        if (
+            control_strategy == "ClassName"
+            and value.startswith(('"', "'"))
+            and value.endswith(value[0])
+        ):
+            value = value[1:-1]
+        else:
+            value = value.strip("\"' ")
         if not value:
             return
 
